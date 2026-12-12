@@ -128,7 +128,7 @@ def build_video(video: dict, settings: dict, progress=lambda msg: None) -> Path:
           "-movflags", "+faststart", "video.mp4"], folder)
 
     (folder / "metadata.json").write_text(json.dumps(video, indent=2, ensure_ascii=False), encoding="utf-8")
-    for pat in ("scene_*.mp4", "shot_*.mp4", "img_*.jpg", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
+    for pat in ("scene_*.mp4", "shot_*.mp4", "img_*.jpg", "keep_*.jpg", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
         for f in folder.glob(pat):
             f.unlink(missing_ok=True)
     return folder
@@ -170,6 +170,7 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
     era = story.get("era", "")
     modern = bool(re.search(r"(19[89]\d|20\d\d)", era))
     used, parts, ai_count, shot_no, labels = set(), [], 0, 0, []
+    good, ai_fails = [], 0   # pictures that worked (reused if the picture service is busy) / failures in a row
     for i, sc in enumerate(scenes):
         dur = max(starts[i + 1] - starts[i], 1.5)
         what = sc.get("visual") or sc.get("footage", "")
@@ -181,15 +182,30 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
             sdur = dur / n_shots
             out, img = f"shot_{shot_no:04d}.mp4", folder / f"img_{shot_no}.jpg"
             pic = None
-            if k == 0 and settings.get("visuals", "photos") == "photos" and sc.get("photo"):
-                pic = free_photo(sc["photo"], folder, used, img.name, SW, SH)     # real archive photo first
+            q = sc.get("photo") or ""
+            # real archive photos only for named people/places/things (a capital letter or a year), never for
+            # generic words like "wooden crates" that return random modern pictures
+            if (k == 0 and settings.get("visuals", "photos") == "photos" and q
+                    and re.search(r"[A-Z]\w|\b1[0-9]{3}\b", q)):
+                pic = free_photo(q, folder, used, img.name, SW, SH)
             if not pic and settings.get("ai_images", True):                     # else paint exactly this moment
                 angle = ["", ", close-up on faces and hands", ", wide shot showing the place"][k % 3]
                 if (pic := ai_image(f"{what}{angle}, {era}, emotional, realistic", img, SW, SH,
-                                    seed=shot_no * 7 + 1, tries=3)):
+                                    seed=shot_no * 7 + 1, tries=2 if ai_fails >= 3 else 5)):
                     ai_count += 1
+                    ai_fails = 0
+                else:
+                    ai_fails += 1
             if not pic and story.get("photo_topic"):
                 pic = free_photo(story["photo_topic"], folder, used, img.name, SW, SH)
+            if not pic and good:   # the picture service was busy: reuse a recent good picture with a new move
+                import random as _r
+                pic = img
+                shutil.copy(_r.Random(shot_no).choice(good[-6:]), pic)
+            if pic:
+                keep = folder / f"keep_{shot_no}.jpg"
+                shutil.copy(pic, keep)
+                good.append(keep)
             src = None if pic or not modern else stock_clip(what, settings, folder, used, vertical=False)
             if pic:
                 frames = int(sdur * 30) + 1
@@ -247,7 +263,7 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
         story["description"] += "\n\nSome scenes are AI-generated illustrations; archive photos are public domain."
     (folder / "metadata.json").write_text(json.dumps(story, indent=2, ensure_ascii=False), encoding="utf-8")
     (folder / "words.json").write_text(json.dumps(words), encoding="utf-8")
-    for pat in ("scene_*.mp4", "shot_*.mp4", "img_*.jpg", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
+    for pat in ("scene_*.mp4", "shot_*.mp4", "img_*.jpg", "keep_*.jpg", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
         for f in folder.glob(pat):
             f.unlink(missing_ok=True)
     return folder, words
