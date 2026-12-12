@@ -153,7 +153,8 @@ def tasks(yt_ok: bool, yt_err: str, stats: dict, vids: list) -> list:
         vid = v["meta"].get("youtube_id")
         if vid and stats.get(vid, {}).get("privacy") == "private" and f"public:{vid}" not in done:
             out.append({"type": "public", "icon": "▶️", "title": "Make public on YouTube",
-                        "text": v["meta"]["title"], "vid": vid, "key": f"public:{vid}"})
+                        "text": v["meta"]["title"], "vid": vid, "key": f"public:{vid}",
+                        "short": v["kind"] == "clip"})
     pkgs = sorted(OUTBOX.glob("*/tiktok_caption.txt"), key=lambda p: p.parent.name, reverse=True)
     for i, pkg in enumerate(pkgs):
         name = pkg.parent.name
@@ -290,7 +291,8 @@ def page() -> str:
             today.append(f"""<div class="card" data-key="{t['key']}"><div class="row"><div class="icon">{t['icon']}</div><div>
               <div class="t">{_e(t['title'])}</div><div class="m">{_e(t['text'])}</div></div></div>
               <a class="btn yt" href="https://studio.youtube.com/video/{t['vid']}/edit">Open in YouTube Studio</a>
-              <div class="m" style="margin-top:8px">Tap <b>Visibility → Public → Save</b></div>
+              <div class="m" style="margin-top:8px">{"1. Scroll to <b>Related video</b> → choose the full story (this puts a "
+                "“watch full video” link on the Short)<br>2. " if t.get('short') else ""}Tap <b>Visibility → Public → Save</b></div>
               <button class="btn ghost" onclick="done('{t['key']}',this)">✓ Done</button></div>""")
         else:
             cls = "tiktok" if t["app"] == "TikTok" else "ig"
@@ -299,6 +301,8 @@ def page() -> str:
               <div class="t">{_e(t['title'])}</div><div class="m">{_e(t['text'])}</div>
               <span class="when">⏰ {_e(t['when'])}</span></div></div>
               <div class="cap">{_e(t['caption'])}</div>{sounds_html(t)}
+              <div class="m" style="margin-top:8px">⚠️ Required: {"tap <b>More options → AI-generated content</b> → on"
+                if t['app'] == 'TikTok' else "tap <b>Advanced settings → Add AI label</b> → on"} before posting.</div>
               <button class="btn {cls}" disabled data-video="{t['video']}" data-label="{label}" data-app="{t['app']}"
                  data-caption="{_e(t['caption'])}" onclick="post(this)">Preparing video…</button>
               <button class="btn ghost" style="display:none" onclick="done('{t['key']}',this)">✓ I posted it</button>

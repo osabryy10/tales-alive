@@ -33,7 +33,8 @@ def make_clips(folder: Path, words: list, settings: dict, n: int = 3, progress=p
         c = editor.cut_clip(src, start, end + 0.3, words, settings["language"], p["title"], p.get("hook", ""),
                             emotion=p.get("emotion", "grief"),
                             end_text=f"Full story on YouTube|@{settings.get('handle', 'TalesAliveStories')}")
-        meta = {"title": p["title"], "description": p.get("caption", "") + f"\n\nFull story: {parent['title']}",
+        meta = {"title": p["title"],
+                "description": p.get("caption", "") + f"\n\nFull story: {parent['title']} (link above)",
                 "tags": parent.get("tags", [])[:10], "hashtags": ["#shorts", *parent.get("hashtags", [])],
                 "tiktok_caption": p.get("caption", ""), "reels_caption": p.get("caption", ""),
                 "parent": folder.name, "emotion": p.get("emotion", "grief")}

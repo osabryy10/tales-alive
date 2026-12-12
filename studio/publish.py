@@ -9,6 +9,11 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube.force-ssl"]
 
 
+AI_NOTE = ("ℹ️ Made with AI: the narration is an AI voice and some scenes are AI-generated images; "
+           "archive photos are public domain. The story is based on real historical events.")
+AI_TAG = "🎙 AI voice · AI-generated images"
+
+
 class PublishError(RuntimeError):
     pass
 
@@ -37,12 +42,25 @@ def upload_youtube(folder: Path, privacy: str = "private", publish_at: str | Non
     from googleapiclient.http import MediaFileUpload
 
     meta = json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
-    desc = meta.get("description", "") + "\n\n" + " ".join(meta.get("hashtags", []))
-    status = {"privacyStatus": privacy, "selfDeclaredMadeForKids": False}
+    desc = meta.get("description", "")
+    if meta.get("parent"):   # a Short: link it to the full story it was cut from
+        from .config import OUTPUT
+        try:
+            pid = json.loads((OUTPUT / meta["parent"] / "metadata.json").read_text(encoding="utf-8")).get("youtube_id")
+        except Exception:  # noqa: BLE001
+            pid = None
+        if pid:
+            meta["parent_youtube_id"] = pid
+            desc = f"▶ Watch the full story: https://youtu.be/{pid}\n\n{desc}"
+            meta["pinned_comment"] = f"▶ The full story is here: https://youtu.be/{pid}"
+    if AI_NOTE not in desc:
+        desc += "\n\n" + AI_NOTE
+    desc += "\n\n" + " ".join(meta.get("hashtags", []))
+    status = {"privacyStatus": privacy, "selfDeclaredMadeForKids": False,
+              # YouTube's rule: disclose realistic altered/synthetic content (AI voice + AI pictures) -> label on
+              "containsSyntheticMedia": True}
     if publish_at:
-        status = {"privacyStatus": "private", "publishAt": publish_at, "selfDeclaredMadeForKids": False}
-    if meta.get("ai_images"):  # YouTube asks creators to disclose realistic AI-made content
-        status["containsSyntheticMedia"] = True
+        status.update(privacyStatus="private", publishAt=publish_at)
     body = {"snippet": {"title": meta["title"][:100], "description": desc[:4900],
                         "tags": meta.get("tags", [])[:30], "categoryId": "27"},  # 27 = Education
             "status": status}
@@ -118,8 +136,11 @@ def package_for_socials(folder: Path) -> Path:
                                                        encoding="utf-8")
         except Exception:  # noqa: BLE001
             pass
-    (dest / "tiktok_caption.txt").write_text(meta.get("tiktok_caption", meta["title"]), encoding="utf-8")
-    (dest / "reels_caption.txt").write_text(meta.get("reels_caption", meta["title"]), encoding="utf-8")
+    # TikTok and Instagram also require AI disclosure: written in the caption + their AI-label switch (phone task)
+    (dest / "tiktok_caption.txt").write_text(f"{meta.get('tiktok_caption', meta['title'])}\n{AI_TAG}",
+                                             encoding="utf-8")
+    (dest / "reels_caption.txt").write_text(f"{meta.get('reels_caption', meta['title'])}\n{AI_TAG}",
+                                            encoding="utf-8")
     if (folder / "marketing_plan.md").exists():
         shutil.copy2(folder / "marketing_plan.md", dest / "marketing_plan.md")
     post_file = "voice_only.mp4" if (dest / "voice_only.mp4").exists() else "video.mp4"
