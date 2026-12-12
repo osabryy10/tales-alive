@@ -57,12 +57,14 @@ def write_ass(path: Path, chunks: list, language: str, hook: str = "", hook_secs
         size, styles = (1920, 1080), [
             "Style: Cap,Arial,50,&H00FFFFFF,&H00000000,&H64000000,-1,1,3,1,2,160,160,70",
             "Style: Hook,Georgia,84,&H00FFFFFF,&H00000000,&H00000000,-1,1,4,2,5,120,120,0",
-            "Style: Label,Arial,44,&H0000D7FF,&H00000000,&HA0000000,-1,3,12,0,7,90,90,80"]
+            "Style: Label,Arial,44,&H0000D7FF,&H00000000,&HA0000000,-1,3,12,0,7,90,90,80",
+            "Style: AI,Arial,30,&H40FFFFFF,&H00000000,&H90000000,-1,3,8,0,9,50,50,40"]
     else:
         size, styles = (W, H), [
             f"Style: Cap,{font},96,&H00FFFFFF,&H00000000,&H80000000,-1,1,8,2,8,70,70,1150",
             f"Style: Hook,{font},74,&H0000E6FF,&H00000000,&H80000000,-1,1,7,2,8,70,70,230",
-            "Style: End,Georgia,66,&H00FFFFFF,&H00000000,&HA0000000,-1,3,18,0,5,90,90,0"]
+            "Style: End,Georgia,66,&H00FFFFFF,&H00000000,&HA0000000,-1,3,18,0,5,90,90,0",
+            "Style: AI,Arial,34,&H40FFFFFF,&H00000000,&H90000000,-1,3,8,0,9,40,40,40"]
     lines = [
         "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {size[0]}", f"PlayResY: {size[1]}", "WrapStyle: 0", "",
         "[V4+ Styles]",
@@ -77,6 +79,10 @@ def write_ass(path: Path, chunks: list, language: str, hook: str = "", hook_secs
         lines.append(f"Dialogue: 0,{_t(c['start'])},{_t(c['end'])},Cap,{_clean(up(c['text']))}")
     for a, b, text in labels:   # "Paris, 1891" / "Jo van Gogh-Bonger, 28" in the top-left corner
         lines.append(f"Dialogue: 3,{_t(a)},{_t(b)},Label,{{\\fad(300,300)}}{_clean(text)}")
+    # AI disclosure burned into the picture (required by TikTok / Instagram / YouTube for realistic AI content):
+    # stays on for the whole vertical clip; on long stories it shows for the first 10 seconds
+    ai_until = total + 1 if (total and not story) else 10
+    lines.append(f"Dialogue: 4,{_t(0)},{_t(ai_until)},AI,AI-generated images · AI voice")
     if end_text and total and not story:
         lines.append(f"Dialogue: 2,{_t(max(total - 3.2, 0))},{_t(total + 1)},End,{{\\fad(400,0)}}"
                      + _clean(end_text).replace("|", "\\N"))

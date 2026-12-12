@@ -301,8 +301,6 @@ def page() -> str:
               <div class="t">{_e(t['title'])}</div><div class="m">{_e(t['text'])}</div>
               <span class="when">⏰ {_e(t['when'])}</span></div></div>
               <div class="cap">{_e(t['caption'])}</div>{sounds_html(t)}
-              <div class="m" style="margin-top:8px">⚠️ Required: {"tap <b>More options → AI-generated content</b> → on"
-                if t['app'] == 'TikTok' else "tap <b>Advanced settings → Add AI label</b> → on"} before posting.</div>
               <button class="btn {cls}" disabled data-video="{t['video']}" data-label="{label}" data-app="{t['app']}"
                  data-caption="{_e(t['caption'])}" onclick="post(this)">Preparing video…</button>
               <button class="btn ghost" style="display:none" onclick="done('{t['key']}',this)">✓ I posted it</button>
