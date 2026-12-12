@@ -187,7 +187,10 @@ CSS = """
 :root{--bg:#0d0f14;--card:#171a22;--card2:#1f2330;--text:#f2f3f7;--muted:#9aa0b2;--gold:#ffc94d;--red:#ff5d5d;--green:#43d17a;--tiktok:#fe2c55;--ig:#c13584}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,'SF Pro Text',Segoe UI,Roboto,sans-serif;padding:env(safe-area-inset-top) 0 90px}
-header{padding:18px 18px 6px}
+header{padding:18px 18px 6px;position:relative}
+.reload{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:50%;border:0;background:var(--card2);color:var(--gold);font-size:24px}
+.reload.spin{animation:spin .8s linear infinite} @keyframes spin{to{transform:rotate(360deg)}}
+#ptr{height:0;overflow:hidden;text-align:center;color:var(--muted);font-size:13px;transition:height .2s}
 h1{margin:0;font-size:28px;letter-spacing:-.5px} h1 span{color:var(--gold)}
 .sub{color:var(--muted);font-size:13px;margin-top:2px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:22px 18px 8px}
@@ -244,6 +247,12 @@ async function act(a){if(STATIC){if(a=='reconnect'){toast('On the laptop, double
  const r=await fetch('/action/'+a,{method:'POST'});toast(await r.text())}
 if(STATIC){const d=doneList();document.querySelectorAll('[data-key]').forEach(c=>{if(d.includes(c.dataset.key))c.remove()});
  const n=document.getElementById('left');if(n)n.textContent=document.querySelectorAll('#today [data-key]').length}
+function reload(){document.getElementById('rl').classList.add('spin');
+ location.replace(location.pathname+'?r='+Date.now())}   // skips the browser cache so the newest numbers show
+let y0=null;window.addEventListener('touchstart',e=>{y0=window.scrollY==0?e.touches[0].clientY:null},{passive:true});
+window.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0].clientY-y0;
+ document.getElementById('ptr').style.height=(d>70?34:0)+'px'},{passive:true});
+window.addEventListener('touchend',e=>{const p=document.getElementById('ptr');if(y0!==null&&p.style.height=='34px'){p.textContent='Reloading…';reload()}y0=null});
 tab(localStorage.tab||'today');setTimeout(prep,300);
 """
 
@@ -366,7 +375,9 @@ def page() -> str:
 <meta name="apple-mobile-web-app-title" content="Tales Alive"><meta name="theme-color" content="#0d0f14">
 <link rel="apple-touch-icon" href="icon.png"><link rel="manifest" href="manifest.json">
 <title>Tales Alive</title><style>{CSS}</style></head><body>
-<header><h1>Tales <span>Alive</span></h1><div class="sub">Updated {datetime.now():%a %d %b, %H:%M} · pull down to refresh</div></header>
+<div id="ptr">↓ Release to reload</div>
+<header><h1>Tales <span>Alive</span></h1><div class="sub">Updated {datetime.now():%a %d %b, %H:%M} · tap ↻ or pull down to reload</div>
+<button class="reload" id="rl" onclick="reload()" aria-label="Reload">↻</button></header>
 <div class="page" id="today">{''.join(today)}</div>
 <div class="page" id="stats">{''.join(st_html)}</div>
 <div class="page" id="videos"><h2>All videos</h2>{''.join(v_html)}
