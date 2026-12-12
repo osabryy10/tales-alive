@@ -95,9 +95,28 @@ def compose(seconds: float, feeling: str = "grief", seed: int = 0, bpm: int = 66
     return out / (np.abs(out).max() + 1e-9) * 0.8
 
 
+def make_score(out_file: Path, segments: list, seed: int = 0) -> Path:
+    """A film score for a whole story: segments = [(seconds, feeling), ...] (one per chapter). Each chapter gets
+    its own mood; neighbours overlap by 2 seconds so the music flows from one feeling into the next."""
+    total = sum(s for s, _ in segments) + 2
+    out = np.zeros(int(SR * total))
+    pos = 0.0
+    for k, (secs, feeling) in enumerate(segments):
+        part = compose(secs + 2, feeling, seed + k, bpm=60 if feeling in ("grief", "loneliness") else 70)
+        a = int(SR * pos)
+        out[a:a + len(part)] += part[: len(out) - a]
+        pos += secs
+    _write(out_file, out / (np.abs(out).max() + 1e-9) * 0.8)
+    return out_file
+
+
 def make_track(out_file: Path, seconds: float, feeling: str = "grief", seed: int = 0) -> Path:
     """Writes an .m4a music track of the given length."""
-    x = compose(seconds, feeling, seed)
+    _write(out_file, compose(seconds, feeling, seed))
+    return out_file
+
+
+def _write(out_file: Path, x: np.ndarray):
     stereo = np.stack([x, np.roll(x, int(SR * 0.012))], 1)
     pcm = (stereo * 32767).astype("<i2").tobytes()
     wav = out_file.with_suffix(".raw")
@@ -106,4 +125,3 @@ def make_track(out_file: Path, seconds: float, feeling: str = "grief", seed: int
     subprocess.run([_ffmpeg(), "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2",
                     "-i", str(wav), "-c:a", "aac", "-b:a", "160k", str(out_file)], check=True)
     wav.unlink()
-    return out_file

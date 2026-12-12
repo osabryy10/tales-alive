@@ -119,7 +119,7 @@ def _commons_photos(query: str) -> list:
         meta = ii.get("extmetadata", {})
         lic = (meta.get("License", {}).get("value", "") + " " +
                meta.get("LicenseShortName", {}).get("value", "")).lower()
-        if not any(l in lic for l in FREE_LICENSES) or ii.get("width", 0) < 900:
+        if not any(l in lic for l in FREE_LICENSES) or ii.get("width", 0) < 1400:
             continue
         out.append({"id": "c" + str(p.get("pageid")), "title": p.get("title", ""),
                     "url": ii.get("thumburl") or ii.get("url"),
@@ -134,7 +134,7 @@ def _openverse_photos(query: str) -> list:
                      params={"q": query[:200], "license": "cc0,pdm", "page_size": 20})
     return [{"id": "o" + i["id"], "title": i.get("title") or "", "url": i["url"], "w": i.get("width") or 0, "h": i.get("height") or 1,
              "source": i.get("foreign_landing_url", ""), "license": i.get("license", "cc0").upper()}
-            for i in r.json().get("results", []) if (i.get("width") or 1200) >= 900]
+            for i in r.json().get("results", []) if (i.get("width") or 0) >= 1400]
 
 
 def _relevant(query: str, title: str) -> float:
@@ -166,18 +166,11 @@ def free_photo(query: str, folder: Path, used: set, name: str, w: int = 1920, h:
                 continue
             used.add(p["id"])
             out = folder / name
-            if img.width / img.height >= w / h * 0.8:   # wide enough: fill the frame
-                s = max(w / img.width, h / img.height)
-                img = img.resize((int(img.width * s) + 1, int(img.height * s) + 1), Image.LANCZOS)
-                l, t = (img.width - w) // 2, (img.height - h) // 2
-                img.crop((l, t, l + w, t + h)).save(out, quality=93)
-            else:                                        # tall photo: blurred copy behind it
-                bg = img.resize((w, int(img.height * w / img.width)), Image.LANCZOS)
-                t = (bg.height - h) // 2
-                bg = bg.crop((0, max(t, 0), w, max(t, 0) + h)).resize((w, h)).filter(ImageFilter.GaussianBlur(40))
-                fg = img.resize((int(img.width * h / img.height), h), Image.LANCZOS)
-                bg.paste(fg, ((w - fg.width) // 2, 0))
-                bg.save(out, quality=93)
+            # always fill the whole screen; tall photos are cropped from the upper part, where faces usually are
+            s = max(w / img.width, h / img.height)
+            img = img.resize((int(img.width * s) + 1, int(img.height * s) + 1), Image.LANCZOS)
+            l, t = (img.width - w) // 2, int((img.height - h) * 0.25)
+            img.crop((l, t, l + w, t + h)).save(out, quality=94)
             with open(folder / "credits.txt", "a", encoding="utf-8") as c:
                 c.write(f"{p['license']}: {p['source']}\n")
             return out
@@ -185,20 +178,22 @@ def free_photo(query: str, folder: Path, used: set, name: str, w: int = 1920, h:
 
 
 # ---------------- The app's own image makers ----------------
-ART_STYLE = ("cinematic painterly illustration, dramatic lighting, film still, rich colour grading, "
-             "highly detailed, no text, no letters")
+ART_STYLE = ("photorealistic, real photograph, shot on 35mm film, natural light, realistic faces and skin, "
+             "sharp focus, high detail, documentary photography, no text, no letters, no watermark, not a painting, "
+             "not a drawing, not cartoon")
 
 
 def ai_image(prompt: str, out: Path, w: int = 1920, h: int = 1080, seed: int = 0, tries: int = 5) -> Path | None:
     """Free AI picture from Pollinations (no account, no key). It is busy sometimes, so it retries."""
     import io, time, urllib.parse
     url = (f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt + ', ' + ART_STYLE)}"
-           f"?width={min(w, 1280)}&height={min(h, 1280)}&seed={seed}&nologo=true")
+           f"?width={min(w, 1920)}&height={min(h, 1080)}&seed={seed}&nologo=true&model=flux")
     for _ in range(tries):
         try:
             r = requests.get(url, headers=UA, timeout=150)
             if r.ok and "image" in r.headers.get("content-type", ""):
                 img = Image.open(io.BytesIO(r.content)).convert("RGB")
+                img = img.crop((0, 0, int(img.width * 0.92), int(img.height * 0.92)))   # drops the corner watermark
                 s = max(w / img.width, h / img.height)
                 img = img.resize((int(img.width * s) + 1, int(img.height * s) + 1), Image.LANCZOS)
                 l, t = (img.width - w) // 2, (img.height - h) // 2

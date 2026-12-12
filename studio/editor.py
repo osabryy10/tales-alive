@@ -50,13 +50,14 @@ def _clean(text: str) -> str:
 
 
 def write_ass(path: Path, chunks: list, language: str, hook: str = "", hook_secs: float = 3.0,
-              story: bool = False, end_text: str = "", total: float = 0):
+              story: bool = False, end_text: str = "", total: float = 0, labels: list = ()):
     font = "Arial" if language == "ar" else "Impact"
     up = (lambda x: x) if language == "ar" or story else str.upper
     if story:  # calm cinema subtitles at the bottom of a 16:9 frame
         size, styles = (1920, 1080), [
             "Style: Cap,Arial,50,&H00FFFFFF,&H00000000,&H64000000,-1,1,3,1,2,160,160,70",
-            "Style: Hook,Georgia,84,&H00FFFFFF,&H00000000,&H00000000,-1,1,4,2,5,120,120,0"]
+            "Style: Hook,Georgia,84,&H00FFFFFF,&H00000000,&H00000000,-1,1,4,2,5,120,120,0",
+            "Style: Label,Arial,44,&H0000D7FF,&H00000000,&HA0000000,-1,3,12,0,7,90,90,80"]
     else:
         size, styles = (W, H), [
             f"Style: Cap,{font},96,&H00FFFFFF,&H00000000,&H80000000,-1,1,8,2,8,70,70,1150",
@@ -74,6 +75,8 @@ def write_ass(path: Path, chunks: list, language: str, hook: str = "", hook_secs
         lines.append(f"Dialogue: 1,{_t(0)},{_t(hook_secs)},Hook,{_clean(up(hook))}")
     for c in chunks:
         lines.append(f"Dialogue: 0,{_t(c['start'])},{_t(c['end'])},Cap,{_clean(up(c['text']))}")
+    for a, b, text in labels:   # "Paris, 1891" / "Jo van Gogh-Bonger, 28" in the top-left corner
+        lines.append(f"Dialogue: 3,{_t(a)},{_t(b)},Label,{{\\fad(300,300)}}{_clean(text)}")
     if end_text and total and not story:
         lines.append(f"Dialogue: 2,{_t(max(total - 3.2, 0))},{_t(total + 1)},End,{{\\fad(400,0)}}"
                      + _clean(end_text).replace("|", "\\N"))
@@ -119,7 +122,7 @@ def build_video(video: dict, settings: dict, progress=lambda msg: None) -> Path:
           "-movflags", "+faststart", "video.mp4"], folder)
 
     (folder / "metadata.json").write_text(json.dumps(video, indent=2, ensure_ascii=False), encoding="utf-8")
-    for pat in ("scene_*.mp4", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
+    for pat in ("scene_*.mp4", "shot_*.mp4", "img_*.jpg", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
         for f in folder.glob(pat):
             f.unlink(missing_ok=True)
     return folder
@@ -153,65 +156,77 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
     lang = settings["language"]
 
     progress("Recording the storyteller voice (a few minutes for a long story)...")
-    words = voiceover(story["narration"], lang, folder / "voice.mp3", settings.get("story_voice", "") if lang == "en" else "", rate="-6%")
+    words = voiceover(story["narration"], lang, folder / "voice.mp3", settings.get("story_voice", "") if lang == "en" else "", rate="-2%")
     total = _duration(folder / "voice.mp3") + 2.0
     scenes = story["scenes"]
     starts = _scene_times(scenes, words) + [total]
 
-    vf_base = f"scale={int(SW * 1.12)}:{int(SH * 1.12)}:force_original_aspect_ratio=increase,"
-    used, parts, ai_count = set(), [], 0
+    era = story.get("era", "")
+    modern = bool(re.search(r"(19[89]\d|20\d\d)", era))
+    used, parts, ai_count, shot_no, labels = set(), [], 0, 0, []
     for i, sc in enumerate(scenes):
         dur = max(starts[i + 1] - starts[i], 1.5)
-        progress(f"Scene {i + 1}/{len(scenes)}: {sc['footage']}")
-        out = f"scene_{i:03d}.mp4"
-        # slow camera drift (left->right or right->left) + soft fade in/out = feels alive
-        x = f"(iw-ow)*t/{dur:.2f}" if i % 2 == 0 else f"(iw-ow)*(1-t/{dur:.2f})"
-        vf = (vf_base + f"crop={SW}:{SH}:x='{x}':y='(ih-oh)/2',fps=30,format=yuv420p,"
-              f"fade=t=in:st=0:d=0.6,fade=t=out:st={max(dur - 0.6, 0):.2f}:d=0.6")
-        photo = None
-        if settings.get("visuals", "photos") == "photos":   # real copyright-free photos, no keys needed
-            for q in (sc.get("photo"), sc.get("footage"), story.get("photo_topic")):
-                if q and (photo := free_photo(q, folder, used, f"photo_{i}.jpg", SW, SH)):
-                    break
-        if not photo and settings.get("ai_images", True):     # the app paints its own picture
-            prompt = f"{sc.get('photo') or ''}, {sc.get('footage') or ''}, scene: {sc['line'][:200]}"
-            if (photo := ai_image(prompt, folder / f"photo_{i}.jpg", SW, SH, seed=i, tries=3)):
-                ai_count += 1
-        src = None if photo else stock_clip(sc["footage"], settings, folder, used, vertical=False)
-        if photo:
-            # Ken Burns: slow diagonal drift across the still photo, different direction each scene
-            fx = [f"(iw-ow)*t/{dur:.2f}", f"(iw-ow)*(1-t/{dur:.2f})"][i % 2]
-            fy = [f"(ih-oh)*t/{dur:.2f}", f"(ih-oh)*(1-t/{dur:.2f})"][(i // 2) % 2]
-            pvf = (f"scale={int(SW * 1.15)}:{int(SH * 1.15)},crop={SW}:{SH}:x='{fx}':y='{fy}',fps=30,"
-                   f"format=yuv420p,fade=t=in:st=0:d=0.6,fade=t=out:st={max(dur - 0.6, 0):.2f}:d=0.6")
-            _run(["-loop", "1", "-i", photo.name, "-t", f"{dur:.3f}", "-vf", pvf,
-                  "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", out], folder)
-            photo.unlink(missing_ok=True)
-        elif src:
-            _run(["-stream_loop", "-1", "-i", src.name, "-t", f"{dur:.3f}", "-vf", vf, "-an",
-                  "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", out], folder)
-            src.unlink(missing_ok=True)
-        else:
-            Image.fromarray(art_frame(f"{sc.get('footage', '')} {sc['line']}", i, SW, SH)).save(folder / f"bg_{i}.png")
-            _run(["-loop", "1", "-i", f"bg_{i}.png", "-t", f"{dur:.3f}", "-vf", vf,
-                  "-c:v", "libx264", "-preset", "ultrafast", out], folder)
-        parts.append(out)
+        what = sc.get("visual") or sc.get("footage", "")
+        progress(f"Scene {i + 1}/{len(scenes)}: {what}"[:200])
+        if sc.get("label"):
+            labels.append((starts[i] + 0.3, min(starts[i] + 3.8, starts[i + 1]), sc["label"]))
+        n_shots = max(1, round(dur / 6.5))          # a fresh picture every ~5-7 seconds keeps people watching
+        for k in range(n_shots):
+            sdur = dur / n_shots
+            out, img = f"shot_{shot_no:04d}.mp4", folder / f"img_{shot_no}.jpg"
+            pic = None
+            if k == 0 and settings.get("visuals", "photos") == "photos" and sc.get("photo"):
+                pic = free_photo(sc["photo"], folder, used, img.name, SW, SH)     # real archive photo first
+            if not pic and settings.get("ai_images", True):                     # else paint exactly this moment
+                angle = ["", ", close-up on faces and hands", ", wide shot showing the place"][k % 3]
+                if (pic := ai_image(f"{what}{angle}, {era}, emotional, realistic", img, SW, SH,
+                                    seed=shot_no * 7 + 1, tries=3)):
+                    ai_count += 1
+            if not pic and story.get("photo_topic"):
+                pic = free_photo(story["photo_topic"], folder, used, img.name, SW, SH)
+            src = None if pic or not modern else stock_clip(what, settings, folder, used, vertical=False)
+            if pic:
+                frames = int(sdur * 30) + 1
+                if shot_no % 2 == 0:   # slow push-in
+                    mvf = (f"scale=2880:1620,zoompan=z='1+0.12*on/{frames}':x='iw/2-(iw/zoom/2)':"
+                           f"y='ih/2-(ih/zoom/2)':d=1:s={SW}x{SH}:fps=30,format=yuv420p")
+                else:                  # slow drift across the picture
+                    fx = [f"(iw-ow)*t/{sdur:.2f}", f"(iw-ow)*(1-t/{sdur:.2f})"][(shot_no // 2) % 2]
+                    mvf = f"scale={int(SW * 1.12)}:{int(SH * 1.12)},crop={SW}:{SH}:x='{fx}':y='(ih-oh)/2',fps=30,format=yuv420p"
+                _run(["-loop", "1", "-framerate", "30", "-i", pic.name, "-t", f"{sdur:.3f}", "-vf", mvf,
+                      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", out], folder)
+                pic.unlink(missing_ok=True)
+            elif src:
+                vf = (f"scale={SW}:{SH}:force_original_aspect_ratio=increase,crop={SW}:{SH},fps=30,format=yuv420p")
+                _run(["-stream_loop", "-1", "-i", src.name, "-t", f"{sdur:.3f}", "-vf", vf, "-an",
+                      "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", out], folder)
+                src.unlink(missing_ok=True)
+            else:
+                Image.fromarray(art_frame(f"{what} {sc['line']}", shot_no, SW, SH)).save(folder / f"bg_{shot_no}.png")
+                _run(["-loop", "1", "-i", f"bg_{shot_no}.png", "-t", f"{sdur:.3f}", "-vf",
+                      f"scale={SW}:{SH},fps=30,format=yuv420p", "-c:v", "libx264", "-preset", "ultrafast", out], folder)
+            parts.append(out)
+            shot_no += 1
     (folder / "scenes.txt").write_text("".join(f"file '{p}'\n" for p in parts), encoding="utf-8")
 
-    progress("Adding subtitles, music and rendering the full video...")
-    write_ass(folder / "subs.ass", group_words(words, per=7), lang, story["title"], 4.0, story=True)
-    tracks = sorted(MUSIC.glob("*.mp3"))
-    args = ["-f", "concat", "-safe", "0", "-i", "scenes.txt", "-i", "voice.mp3"]
-    if tracks:
-        import random
-        args += ["-stream_loop", "-1", "-i", str(random.choice(tracks).absolute()),
-                 "-filter_complex", "[1:a]apad[v];[2:a]volume=0.10[m];[v][m]amix=inputs=2:duration=first[a]",
-                 "-map", "0:v", "-map", "[a]"]
-    else:
-        args += ["-af", "apad"]
+    progress("Composing the music score, adding subtitles and rendering the full video...")
+    hook_end = starts[1] if len(starts) > 2 and scenes[0].get("is_hook") else 4.0
+    write_ass(folder / "subs.ass", group_words(words, per=7), lang, story.get("hook_question") or story["title"],
+              min(hook_end, 14.0), story=True, labels=labels)
+    # one mood per chapter (the hook counts as the first chapter's start)
+    segs, idx = [], 0
+    for ch in story["chapters"]:
+        a, idx = starts[idx], idx + len(ch["scenes"])
+        segs.append((max(starts[min(idx, len(starts) - 1)] - a, 1.0), ch.get("feeling", "grief")))
+    from .music import make_score
+    make_score(folder / "score.m4a", segs, seed=len(story["title"]))
+    args = ["-f", "concat", "-safe", "0", "-i", "scenes.txt", "-i", "voice.mp3", "-i", "score.m4a",
+            "-filter_complex", "[1:a]apad[v];[2:a]volume=0.16[m];[v][m]amix=inputs=2:duration=first:normalize=0[a]",
+            "-map", "0:v", "-map", "[a]"]
     # clean.mp4 (no subtitles) is kept so vertical clips can be cut from it without old captions
     args += ["-t", f"{total:.3f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "clean.mp4"]
     _run(args, folder)
+    (folder / "score.m4a").unlink(missing_ok=True)
     _run(["-i", "clean.mp4", "-vf", "ass=subs.ass", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
           "-c:a", "copy", "-movflags", "+faststart", "video.mp4"], folder)
 
@@ -226,7 +241,7 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
         story["description"] += "\n\nSome scenes are AI-generated illustrations; archive photos are public domain."
     (folder / "metadata.json").write_text(json.dumps(story, indent=2, ensure_ascii=False), encoding="utf-8")
     (folder / "words.json").write_text(json.dumps(words), encoding="utf-8")
-    for pat in ("scene_*.mp4", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
+    for pat in ("scene_*.mp4", "shot_*.mp4", "img_*.jpg", "bg_*.png", "pexels_*.mp4", "scenes.txt"):
         for f in folder.glob(pat):
             f.unlink(missing_ok=True)
     return folder, words

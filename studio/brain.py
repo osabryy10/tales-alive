@@ -130,13 +130,21 @@ def pick_story_topics(trends: list, n: int = 5) -> list:
 
 
 STYLE = (
-    "Make the viewer LIVE it: present tense, 'you' or a close point of view; sensory details (what you hear, "
-    "smell, feel); short punchy sentences mixed with slower ones; real names, places and dates. "
-    "Only true facts — no invented quotes or numbers; if something is uncertain, say so in the story. "
-    "Go deep into the EMOTION: the person's fears, hopes, loneliness, the moment things fell apart, the small "
-    "human details (a letter, a last phone call, an empty chair, what they said to their child). Slow down on "
-    "the painful moments so the viewer feels them; never melodramatic, always respectful and true."
+    "CLARITY FIRST: simple everyday English a 12-year-old understands. Every sentence must move the story "
+    "forward with something that HAPPENS (who did what, where, when). No vague poetic filler like 'the shadows "
+    "whispered' or 'time stood still'. Say the person's name often; say the year and place whenever they change. "
+    "Make the viewer LIVE it: present tense, close point of view, one or two sensory details per scene (a sound, "
+    "a smell, cold hands), short punchy sentences mixed with a few longer ones. "
+    "KEEP THEM WATCHING: about every 60 seconds plant an open loop the viewer needs answered ('But the letter she "
+    "found that night would change everything.' / 'She had no idea that in three weeks she would lose him.'), and "
+    "pay it off later. Use contrast (what she hoped vs. what happened). "
+    "EMOTION: go deep into the person's fears, hopes and loneliness; the moment things fell apart; small human "
+    "details (a letter, a last phone call, an empty chair, what they said to their child). Slow down on the most "
+    "painful moment so the viewer feels it. Never melodramatic, always respectful. "
+    "Only true facts — no invented quotes or numbers; if something is uncertain, say so in the story."
 )
+
+FEELINGS = "grief|regret|hope|loneliness|betrayal|love|fear"
 
 
 def write_story(topic: str, angle: str = "", minutes: int = 9) -> dict:
@@ -147,13 +155,20 @@ def write_story(topic: str, angle: str = "", minutes: int = 9) -> dict:
     per_ch = int(minutes * 140 / n_ch)
     outline = _json(_ask(
         f"Plan an immersive {minutes}-minute YouTube story video about: {topic}\nPoint of view / hook: {angle}\n"
-        f"Language: {lang}. Plan exactly {n_ch} chapters: chapter 1 opens in the middle of the most intense moment, "
-        "then the story rewinds and builds; every chapter ends on a cliffhanger; the last one lands the ending "
-        "and one reflective line. Only true facts.\nReturn ONLY JSON:\n"
+        f"Language: {lang}. Plan exactly {n_ch} chapters. The video OPENS with a 15-20 second cold-open hook: the "
+        "single most shocking or heartbreaking moment of the story told in 2-3 short sentences, then one line "
+        "that makes the viewer need the rest (a question or a promise), then 'To understand how, we have to go back "
+        "to <year>.' Chapter 1 then introduces clearly WHO the person is, WHERE and WHEN, and what they want most. "
+        "The story builds; every chapter ends on a cliffhanger; one chapter is the emotional low point told slowly; "
+        "the last one lands the ending and one reflective line. Only true facts.\nReturn ONLY JSON:\n"
         '{"title": "curiosity-driven YouTube title under 70 chars (no hashtags)",'
         ' "thumbnail_text": "2-4 huge words for the thumbnail",'
         ' "photo_topic": "2-4 words naming the main real subject, for finding archive photos",'
-        ' "chapters": [{"title": "chapter title", "beats": "what happens in this chapter, 3-5 sentences of facts"}],'
+        ' "era": "time and place for picture style, e.g. Paris 1890s",'
+        ' "hook": "the cold-open narration (2-4 sentences, ends with the go-back line)",'
+        ' "hook_question": "6-9 words shown big on screen during the hook",'
+        f' "chapters": [{{"title": "chapter title", "feeling": "{FEELINGS}", '
+        '"beats": "what happens in this chapter, 3-5 sentences of facts"}],'
         ' "description": "3-4 line YouTube description with a hook and call to subscribe",'
         ' "tags": ["15 tags"], "hashtags": ["3-5 hashtags with #"],'
         ' "pinned_comment": "a question that makes viewers share their opinion"}'))
@@ -166,20 +181,29 @@ def write_story(topic: str, angle: str = "", minutes: int = 9) -> dict:
             f"Now write chapter {i + 1}: '{ch['title']}' — {ch['beats']}\n"
             f"Language: {lang}. Write AT LEAST {per_ch} words of narration. {STYLE} "
             f"{'End on a cliffhanger.' if i < len(outline['chapters']) - 1 else 'Land the ending with one reflective line.'}\n"
-            "Split it into scenes of 2-4 sentences, each with 2-4 English stock-footage search words that show the "
-            "MOOD with real filmed footage (e.g. 'stormy sea night', 'empty hospital corridor', 'old newspaper close up'). "
-            "Stock libraries have almost no footage of the actual event, so choose TIMELESS atmospheric shots that "
-            "can't look wrong for the era: sea, waves, sky, clouds, smoke, fire, rain, darkness, silhouettes, hands, "
-            "eyes, old paper, candles, ruins, landscapes. Never people in modern clothes, phones, cars or modern "
-            "aircraft unless the story is modern.\n"
-            "Also give each scene a 'photo': 2-5 words to find a REAL archive photo on Wikimedia Commons of the actual "
-            "person, place, ship, building, object or event in that scene (e.g. 'HMS Prince of Wales 1941', "
-            "'Winston Churchill', 'Singapore harbour 1941'). Use proper names, not moods.\n"
-            'Return ONLY JSON: {"scenes": [{"line": "narration text", "footage": "mood search words", '
-            '"photo": "real photo search words"}]}'))
+            "Split it into SHORT scenes of 1-2 sentences each (a new picture every 5-8 seconds keeps viewers watching). "
+            "For every scene give:\n"
+            "- 'visual': what the viewer must SEE so they understand what is happening right now — the actual "
+            "person/people, what they are doing, where, with era-correct clothes and objects (e.g. 'young widow in "
+            f"black 1890s dress unpacking crates of paintings in a small Paris apartment'). Era: {outline.get('era', '')}. "
+            "Never a vague mood like 'candle flame' or 'rain on window' unless that object is in the story.\n"
+            "- 'photo': 2-5 words to find a REAL archive photo on Wikimedia Commons of the actual person, place, "
+            "building, object or event (proper names, e.g. 'Jo van Gogh-Bonger', 'Auvers-sur-Oise church').\n"
+            "- 'label': ONLY when a new person, place or year appears, a short on-screen label like "
+            "'Jo van Gogh-Bonger, 28' or 'Paris, 1891'; otherwise empty string.\n"
+            'Return ONLY JSON: {"scenes": [{"line": "narration text", "visual": "...", "photo": "...", "label": ""}]}'))
         ch["scenes"] = part["scenes"]
+        for sc in ch["scenes"]:
+            sc.setdefault("footage", sc.get("visual", ""))
+            sc["feeling"] = ch.get("feeling", "grief")
         written += " " + " ".join(sc["line"] for sc in ch["scenes"])
     story = outline
+    if story.get("hook"):   # the cold open becomes the first chapter-less scene(s), shown with the hook question
+        first = story["chapters"][0]["scenes"][0] if story["chapters"] and story["chapters"][0]["scenes"] else {}
+        story["chapters"][0]["scenes"].insert(0, {
+            "line": story["hook"], "visual": first.get("visual", story.get("photo_topic", "")),
+            "photo": story.get("photo_topic", ""), "label": "", "footage": story.get("photo_topic", ""),
+            "feeling": "fear", "is_hook": True})
     story["scenes"] = [sc for ch in story["chapters"] for sc in ch["scenes"]]
     story["narration"] = " ".join(sc["line"] for sc in story["scenes"])
     return story
