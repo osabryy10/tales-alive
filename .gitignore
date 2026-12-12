@@ -1,0 +1,27 @@
+# secrets — these live only on the laptop and in GitHub's encrypted secrets
+data/settings.json
+data/youtube_token.json
+data/client_secret.json
+*.secret.json
+
+# big or temporary files
+.venv/
+__pycache__/
+data/edge_profile/
+data/*_log.txt
+data/phone_*.txt
+*.mp4
+*.m4a
+*.wav
+*.mp3
+*.zip
+output/**/*.jpg
+output/**/*.jpeg
+output/**/*.png
+output/**/*.ass
+!output/**/thumbnail.jpg
+music/
+site/
+media_out/
+media_branch/
+fonts/

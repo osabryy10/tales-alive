@@ -1,0 +1,58 @@
+{
+  "title": "Hunted From The Sky",
+  "photo_topic": "HMS Prince of Wales",
+  "scenes": [
+    {
+      "line": "December tenth, 1941. You stand on the deck of HMS Prince of Wales, the newest battleship in the Royal Navy.",
+      "footage": "battleship sea",
+      "photo": "HMS Prince of Wales 1941"
+    },
+    {
+      "line": "Admiral Tom Phillips has led Force Z north, hunting a Japanese invasion fleet off Malaya.",
+      "footage": "ocean",
+      "photo": "Tom Phillips admiral"
+    },
+    {
+      "line": "Then the drone of engines. Dozens of Japanese bombers drop out of the clouds.",
+      "footage": "sky clouds",
+      "photo": "Mitsubishi G4M bomber"
+    },
+    {
+      "line": "Within two hours, both great ships are gone, and the age of the battleship ends.",
+      "footage": "sea",
+      "photo": "HMS Repulse sinking"
+    }
+  ],
+  "narration": "December tenth, 1941. You stand on the deck of HMS Prince of Wales, the newest battleship in the Royal Navy. Admiral Tom Phillips has led Force Z north, hunting a Japanese invasion fleet off Malaya. Then the drone of engines. Dozens of Japanese bombers drop out of the clouds. Within two hours, both great ships are gone, and the age of the battleship ends.",
+  "description": "test\n\nChapters:\n0:00 One",
+  "tags": [],
+  "hashtags": [],
+  "chapters": [
+    {
+      "title": "One",
+      "scenes": [
+        {
+          "line": "December tenth, 1941. You stand on the deck of HMS Prince of Wales, the newest battleship in the Royal Navy.",
+          "footage": "battleship sea",
+          "photo": "HMS Prince of Wales 1941"
+        },
+        {
+          "line": "Admiral Tom Phillips has led Force Z north, hunting a Japanese invasion fleet off Malaya.",
+          "footage": "ocean",
+          "photo": "Tom Phillips admiral"
+        },
+        {
+          "line": "Then the drone of engines. Dozens of Japanese bombers drop out of the clouds.",
+          "footage": "sky clouds",
+          "photo": "Mitsubishi G4M bomber"
+        },
+        {
+          "line": "Within two hours, both great ships are gone, and the age of the battleship ends.",
+          "footage": "sea",
+          "photo": "HMS Repulse sinking"
+        }
+      ]
+    }
+  ],
+  "skip_upload": true
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Why octopuses have 3 hearts #shorts",
+  "narration": "An octopus has three hearts, and two of them stop when it swims. That's why octopuses prefer crawling. Their blood is blue, because it uses copper instead of iron. And each arm can taste what it touches. Which animal fact blew your mind most? Tell me in the comments.",
+  "scenes": [
+    {
+      "line": "An octopus has three hearts, and two of them stop when it swims.",
+      "footage": "octopus"
+    },
+    {
+      "line": "That's why octopuses prefer crawling. Their blood is blue, because it uses copper instead of iron.",
+      "footage": "ocean"
+    },
+    {
+      "line": "And each arm can taste what it touches. Which animal fact blew your mind most? Tell me in the comments.",
+      "footage": "coral"
+    }
+  ],
+  "description": "test",
+  "skip_upload": true
+}

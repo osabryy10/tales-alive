@@ -1,0 +1,40 @@
+{
+  "lessons": [
+    "Lead with personal, relatable decisions or mistakes rather than broad military or naval history.",
+    "Frame hooks around specific ages and emotional turning points (e.g., 'At 11 years old...') to drive curiosity.",
+    "Focus on well-known figures with unexpected vulnerabilities to earn initial algorithmic impressions.",
+    "Ensure the core conflict is established in the first 2 seconds of Shorts to combat zero-view distribution stalls."
+  ],
+  "videos": [
+    {
+      "topic": "The release of the video game Doom (Dec 10, 1993)",
+      "title": "When Doom Was Stronger Than the US Military #shorts",
+      "folder": "V:\\output\\20261210-1441-when-doom-was-stronger-than-the-us-milit",
+      "created": "2026-12-10T14:56"
+    },
+    {
+      "topic": "The sinking of HMS Prince of Wales and HMS Repulse (December 10, 1941)",
+      "title": "The Day Britain's Invincible Fleet Vanished",
+      "folder": "V:\\output\\20261210-152913-the-day-britain-s-invincible-fleet-vanis",
+      "type": "story",
+      "clips": [
+        "20261210-153623-the-trap-that-paralyzed-the-royal-navy-s",
+        "20261210-153722-watching-britain-s-greatest-battleships-"
+      ],
+      "created": "2026-12-10T15:38"
+    },
+    {
+      "topic": "The sinking of HMS Prince of Wales and HMS Repulse (December 10, 1941)",
+      "title": "The Last Moments on the HMS Prince of Wales",
+      "folder": "V:\\output\\20261210-154147-the-last-moments-on-the-hms-prince-of-wa",
+      "type": "story",
+      "clips": [
+        "20261210-155750-trapped-on-the-sinking-hms-prince-of-wal",
+        "20261210-155917-the-final-moments-of-britain-s-greatest-"
+      ],
+      "created": "2026-12-10T16:01"
+    }
+  ],
+  "replied_comment_ids": [],
+  "viewer_requests": []
+}

@@ -1,0 +1,13 @@
+anthropic
+requests
+edge-tts
+moviepy>=2
+pillow
+numpy
+streamlit
+google-api-python-client
+google-auth-oauthlib
+arabic-reshaper
+python-bidi
+faster-whisper
+tornado

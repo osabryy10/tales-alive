@@ -1,0 +1,82 @@
+name: Daily story
+# Makes tonight's story + clips, uploads to YouTube, prepares TikTok/Reels posts, updates the phone app.
+on:
+  schedule:
+    - cron: "30 17 * * *"     # 17:30 UTC = 7:30 PM Cairo
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: tales-state
+  cancel-in-progress: false
+
+env:
+  TZ: Africa/Cairo
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-cloud.txt
+      - name: Tools and fonts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-liberation fontconfig > /dev/null
+          mkdir -p fonts ~/.local/share/fonts ~/.config/fontconfig
+          curl -sSL -o fonts/Anton-Regular.ttf https://github.com/google/fonts/raw/main/ofl/anton/Anton-Regular.ttf
+          curl -sSL -o fonts/Gelasio.ttf "https://github.com/google/fonts/raw/main/ofl/gelasio/Gelasio%5Bwght%5D.ttf"
+          cp /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf fonts/
+          cp fonts/*.ttf ~/.local/share/fonts/
+          cp cloud/fonts.conf ~/.config/fontconfig/fonts.conf
+          fc-cache -f > /dev/null
+      - run: pip install -q -r requirements-cloud.txt
+      - name: Secrets to files (never committed)
+        env:
+          YT_TOKEN: ${{ secrets.YT_TOKEN }}
+          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
+        run: |
+          printf '%s' "$YT_TOKEN" > data/youtube_token.json
+          printf '%s' "$CLIENT_SECRET" > data/client_secret.json
+      - name: Get recent posting videos
+        run: |
+          git clone -q --depth 1 --branch media "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media_branch || mkdir -p media_branch
+          rm -rf media_branch/.git
+      - name: Make tonight's story
+        env:
+          TALES_SECRETS: ${{ secrets.TALES_SECRETS }}
+        run: python -m studio.cloud daily
+      - name: Save what the app learned and made
+        if: always()
+        run: |
+          git config user.name "Tales Alive bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A data output outbox
+          git commit -qm "Daily run $(date +%F)" || true
+          git pull -q --rebase -X theirs && git push -q || true
+      - name: Publish posting videos
+        if: always()
+        run: |
+          cd media_branch && git init -q -b media && git add -A
+          git -c user.name="Tales Alive bot" -c user.email="actions@users.noreply.github.com" commit -qm "Videos $(date +%F)" || exit 0
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media
+      - uses: actions/upload-pages-artifact@v3
+        if: always()
+        with:
+          path: site
+
+  phone-app:
+    needs: make
+    if: always()
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v4
