@@ -293,15 +293,17 @@ def make_thumbnail(folder: Path, text: str, at: float = 0.35) -> Path | None:
     words = (text or "").upper().split()
     lines = [" ".join(words[: (len(words) + 1) // 2]), " ".join(words[(len(words) + 1) // 2:])] \
         if len(" ".join(words)) > 12 else [" ".join(words)]
-    (folder / "thumb_text.txt").write_bytes("\n".join(l for l in lines if l).encode("utf-8"))
+    lines = [l for l in lines if l]
     t = _duration(src) * at
     vf = ("scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720,"
           "eq=contrast=1.25:saturation=1.4:brightness=-0.04,vignette=PI/4,"
-          "drawbox=x=0:y=ih*0.45:w=iw:h=ih*0.55:color=black@0.45:t=fill,"
-          "drawtext=fontfile=thumb_font.ttf:textfile=thumb_text.txt:fontsize=130:fontcolor=#FFE500:"
-          "borderw=9:bordercolor=black:line_spacing=6:x=(w-tw)/2:y=h-th-50")
+          "drawbox=x=0:y=ih*0.45:w=iw:h=ih*0.55:color=black@0.45:t=fill")
+    for i, line in enumerate(lines):   # one drawtext per line: no line-break glyphs on any system, each line centred
+        (folder / f"thumb_text{i}.txt").write_bytes(line.encode("utf-8"))
+        vf += (f",drawtext=fontfile=thumb_font.ttf:textfile=thumb_text{i}.txt:fontsize=130:fontcolor=#FFE500:"
+               f"borderw=9:bordercolor=black:x=(w-tw)/2:y=h-50-{(len(lines) - i) * 150}+(150-th)/2")
     _run(["-ss", f"{t:.2f}", "-i", src.name, "-frames:v", "1", "-vf", vf, "-q:v", "2", "thumbnail.jpg"], folder)
-    for f in ("thumb_font.ttf", "thumb_text.txt"):
+    for f in ["thumb_font.ttf"] + [f"thumb_text{i}.txt" for i in range(len(lines))]:
         (folder / f).unlink(missing_ok=True)
     return folder / "thumbnail.jpg"
 
