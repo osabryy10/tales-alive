@@ -48,6 +48,8 @@ def load_settings() -> dict:
     import os
     if os.environ.get("TALES_SECRETS"):   # cloud: keys come from GitHub's encrypted secrets, never from files
         s.update(json.loads(os.environ["TALES_SECRETS"]))
+    if os.environ.get("TALES_TEST"):        # quick cloud test: 1-minute story, 1 clip, nothing uploaded or posted
+        s.update(story_minutes=1, clips_per_story=1)
     return s
 
 

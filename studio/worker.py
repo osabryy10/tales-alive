@@ -84,6 +84,7 @@ def learn(settings: dict, progress=print) -> dict:
 
 def autopilot(progress=print) -> list:
     s = load_settings()
+    import os
     youtube_ready = YT_TOKEN.exists()
     if youtube_ready:
         try:
@@ -91,6 +92,9 @@ def autopilot(progress=print) -> list:
         except Exception as e:  # noqa: BLE001  (expired / revoked sign-in) -> make videos anyway, upload later
             progress(f"YouTube sign-in problem, videos will be uploaded after you reconnect: {e}")
             youtube_ready = False
+    if os.environ.get("TALES_TEST"):
+        progress("TEST MODE: YouTube checked OK, nothing will be uploaded")
+        youtube_ready = False
     if youtube_ready:
         try:
             upload_pending(progress)
@@ -182,8 +186,11 @@ def run_with_status():
     st["finished"] = datetime.now().isoformat(timespec="minutes")
     status_file.write_text(json.dumps(st, indent=1), encoding="utf-8")
     try:
+        import os
         from .notify import send
-        if st["state"] == "ok":
+        if os.environ.get("TALES_TEST"):
+            pass
+        elif st["state"] == "ok":
             send("🎬 New story is ready", f"{len(made)} new videos made. Your TikTok and Reels posts are waiting — "
                  "tap to post them.", priority=4, tags="movie_camera")
         else:

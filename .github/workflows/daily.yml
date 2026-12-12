@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "30 17 * * *"     # 17:30 UTC = 7:30 PM Cairo
   workflow_dispatch:
+    inputs:
+      test:
+        description: Quick test (1-minute story, nothing uploaded)
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -53,28 +58,40 @@ jobs:
       - name: Make tonight's story
         env:
           TALES_SECRETS: ${{ secrets.TALES_SECRETS }}
+          TALES_TEST: ${{ inputs.test && '1' || '' }}
         run: python -m studio.cloud daily
+      - name: Keep test results
+        if: always() && inputs.test
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-output
+          path: |
+            output/*/video.mp4
+            output/*/voice_only.mp4
+            output/*/thumbnail.jpg
+            outbox/*/trending_sounds.json
+            data/status.json
       - name: Save what the app learned and made
-        if: always()
+        if: always() && !inputs.test
         run: |
           git config user.name "Tales Alive bot"; git config user.email "actions@users.noreply.github.com"
           git add -A data output outbox
           git commit -qm "Daily run $(date +%F)" || true
           git pull -q --rebase -X theirs && git push -q || true
       - name: Publish posting videos
-        if: always()
+        if: always() && !inputs.test
         run: |
           cd media_branch && git init -q -b media && git add -A
           git -c user.name="Tales Alive bot" -c user.email="actions@users.noreply.github.com" commit -qm "Videos $(date +%F)" || exit 0
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media
       - uses: actions/upload-pages-artifact@v3
-        if: always()
+        if: always() && !inputs.test
         with:
           path: site
 
   phone-app:
     needs: make
-    if: always()
+    if: always() && !inputs.test
     runs-on: ubuntu-latest
     environment:
       name: github-pages
