@@ -178,14 +178,64 @@ def free_photo(query: str, folder: Path, used: set, name: str, w: int = 1920, h:
 
 
 # ---------------- The app's own image makers ----------------
-ART_STYLE = ("photorealistic, real photograph, shot on 35mm film, natural light, realistic faces and skin, "
-             "sharp focus, high detail, documentary photography, no text, no letters, no watermark, not a painting, "
-             "not a drawing, not cartoon")
+ART_STYLE = ("cinematic film still from an award-winning historical drama, photorealistic, shot on ARRI Alexa with "
+             "a 35mm lens, shallow depth of field, soft motivated lighting, rich period detail, natural skin "
+             "texture, emotional expression, wide 16:9 composition, no text, no letters, no watermark, "
+             "not a painting, not a drawing, not cartoon")
+
+
+def _fill(img: "Image.Image", out: Path, w: int, h: int) -> Path:
+    """Fills the whole w x h frame (crop, slightly above centre where faces are), sharpened after upscaling."""
+    from PIL import ImageFilter
+    s = max(w / img.width, h / img.height)
+    img = img.resize((int(img.width * s) + 1, int(img.height * s) + 1), Image.LANCZOS)
+    l, t = (img.width - w) // 2, int((img.height - h) * 0.4)
+    img = img.crop((l, t, l + w, t + h))
+    if s > 1.2:
+        img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=60, threshold=2))
+    img.save(out, quality=94)
+    return out
+
+
+def _cloudflare_image(prompt: str, out: Path, w: int, h: int, seed: int) -> Path | None:
+    """Cloudflare Workers AI (free daily allowance): reliable FLUX pictures, no watermark."""
+    import base64, io
+    from .config import load_settings
+    s = load_settings()
+    acc, tok = s.get("cf_account_id"), s.get("cf_api_token")
+    if not (acc and tok):
+        return None
+    model = s.get("cf_image_model") or "@cf/black-forest-labs/flux-1-schnell"
+    url = f"https://api.cloudflare.com/client/v4/accounts/{acc}/ai/run/{model}"
+    hdr = {"Authorization": f"Bearer {tok}"}
+    for attempt in range(3):
+        try:
+            if "flux-2" in model:   # FLUX.2 models take a form and support a real 16:9 size
+                r = requests.post(url, headers=hdr, timeout=180, files={
+                    "prompt": (None, prompt[:2000]), "width": (None, "1344"), "height": (None, "768"),
+                    "seed": (None, str(seed))})
+            else:
+                r = requests.post(url, headers=hdr, timeout=180,
+                                  json={"prompt": prompt[:2000], "steps": 8, "seed": seed})
+            if r.ok:
+                data = r.json().get("result", {}).get("image")
+                if data:
+                    return _fill(Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB"), out, w, h)
+            if r.status_code in (400, 401, 403):
+                print("Cloudflare image error:", r.text[:200])
+                return None
+        except Exception as e:  # noqa: BLE001
+            print("Cloudflare image error:", e)
+        import time
+        time.sleep(5 * (attempt + 1))
+    return None
 
 
 def ai_image(prompt: str, out: Path, w: int = 1920, h: int = 1080, seed: int = 0, tries: int = 5) -> Path | None:
-    """Free AI picture from Pollinations (no account, no key). It is busy sometimes, so it retries."""
+    """AI picture: Cloudflare (reliable, if connected) first, then the free Pollinations service."""
     import io, time, urllib.parse
+    if _cloudflare_image(f"{prompt}, {ART_STYLE}", out, w, h, seed):
+        return out
     url = (f"https://image.pollinations.ai/prompt/{urllib.parse.quote(prompt + ', ' + ART_STYLE)}"
            f"?width={min(w, 1920)}&height={min(h, 1080)}&seed={seed}&nologo=true&model=flux")
     for _ in range(tries):

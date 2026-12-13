@@ -136,6 +136,9 @@ def build_video(video: dict, settings: dict, progress=lambda msg: None) -> Path:
 
 # ---------- long immersive story (16:9) ----------
 SW, SH = 1920, 1080
+# cinematic finish on every shot: gentle contrast, slightly muted warm colours, soft vignette, fine film grain
+FILM_LOOK = (",eq=contrast=1.07:saturation=0.9:gamma=0.97,colorbalance=rs=0.03:bs=-0.03:rh=0.02:bh=-0.02,"
+             "vignette=PI/5,noise=alls=5:allf=t")
 MUSIC = OUTPUT.parent / "music"   # drop royalty-free .mp3 files here for background music
 MUSIC.mkdir(exist_ok=True)
 
@@ -190,7 +193,10 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
                 pic = free_photo(q, folder, used, img.name, SW, SH)
             if not pic and settings.get("ai_images", True):                     # else paint exactly this moment
                 angle = ["", ", close-up on faces and hands", ", wide shot showing the place"][k % 3]
-                if (pic := ai_image(f"{what}{angle}, {era}, emotional, realistic", img, SW, SH,
+                # same face and clothes in every shot: add the fixed look of each person named in this moment
+                cast = "; ".join(f"{c['name']}: {c['look']}" for c in story.get("cast", [])
+                                 if any(part in f"{what} {sc['line']}" for part in c["name"].split() if len(part) > 2))
+                if (pic := ai_image(f"{what}{angle}, {era}. {cast}", img, SW, SH,
                                     seed=shot_no * 7 + 1, tries=2 if ai_fails >= 3 else 5)):
                     ai_count += 1
                     ai_fails = 0
@@ -209,12 +215,20 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
             src = None if pic or not modern else stock_clip(what, settings, folder, used, vertical=False)
             if pic:
                 frames = int(sdur * 30) + 1
+                OW, OH = SW + 60, SH + 34   # a little extra picture for the handheld sway
                 if shot_no % 2 == 0:   # slow push-in
                     mvf = (f"scale=2880:1620,zoompan=z='1+0.12*on/{frames}':x='iw/2-(iw/zoom/2)':"
-                           f"y='ih/2-(ih/zoom/2)':d=1:s={SW}x{SH}:fps=30,format=yuv420p")
+                           f"y='ih/2-(ih/zoom/2)':d=1:s={OW}x{OH}:fps=30")
                 else:                  # slow drift across the picture
                     fx = [f"(iw-ow)*t/{sdur:.2f}", f"(iw-ow)*(1-t/{sdur:.2f})"][(shot_no // 2) % 2]
-                    mvf = f"scale={int(SW * 1.12)}:{int(SH * 1.12)},crop={SW}:{SH}:x='{fx}':y='(ih-oh)/2',fps=30,format=yuv420p"
+                    mvf = f"scale={int(SW * 1.16)}:{int(SH * 1.16)},crop={OW}:{OH}:x='{fx}':y='(ih-oh)/2',fps=30"
+                # handheld camera: tiny, slow, never-repeating sway so the frame breathes like a real camera
+                ph = shot_no * 1.7
+                mvf += (f",crop={SW}:{SH}:x='30+20*sin(t*0.7+{ph:.1f})+6*sin(t*1.9+{ph:.1f})':"
+                        f"y='17+10*sin(t*0.9+{ph:.1f})+4*sin(t*2.3)',format=yuv420p")
+                if re.search(r"candle|fire|lamp|lantern|flame|hearth|torch", f"{what} {sc['line']}", re.I):
+                    mvf += ",eq=brightness='0.03*sin(t*11)+0.02*sin(t*27)+0.01*sin(t*53)':eval=frame"   # flicker
+                mvf += FILM_LOOK
                 _run(["-loop", "1", "-framerate", "30", "-i", pic.name, "-t", f"{sdur:.3f}", "-vf", mvf,
                       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", out], folder)
                 pic.unlink(missing_ok=True)
@@ -240,15 +254,22 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
     for ch in story["chapters"]:
         a, idx = starts[idx], idx + len(ch["scenes"])
         segs.append((max(starts[min(idx, len(starts) - 1)] - a, 1.0), ch.get("feeling", "grief")))
-    from .music import make_score
+    from .music import make_ambience, make_score
     make_score(folder / "score.m4a", segs, seed=len(story["title"]))
+    # the world's sound under each scene: rain, wind, fire, sea, a quiet room, a heartbeat in tense moments
+    make_ambience(folder / "ambience.m4a", [(starts[i], starts[i + 1] - starts[i],
+                                             f"{sc.get('visual', '')} {sc['line']}") for i, sc in enumerate(scenes)],
+                  total)
     args = ["-f", "concat", "-safe", "0", "-i", "scenes.txt", "-i", "voice.mp3", "-i", "score.m4a",
-            "-filter_complex", "[1:a]apad[v];[2:a]volume=0.16[m];[v][m]amix=inputs=2:duration=first:normalize=0[a]",
+            "-i", "ambience.m4a", "-filter_complex",
+            "[1:a]apad[v];[2:a]volume=0.16[m];[3:a]volume=0.22[am];"
+            "[v][m][am]amix=inputs=3:duration=first:normalize=0[a]",
             "-map", "0:v", "-map", "[a]"]
     # clean.mp4 (no subtitles) is kept so vertical clips can be cut from it without old captions
     args += ["-t", f"{total:.3f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "clean.mp4"]
     _run(args, folder)
-    (folder / "score.m4a").unlink(missing_ok=True)
+    for f in ("score.m4a", "ambience.m4a"):
+        (folder / f).unlink(missing_ok=True)
     _run(["-i", "clean.mp4", "-vf", "ass=subs.ass", "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
           "-c:a", "copy", "-movflags", "+faststart", "video.mp4"], folder)
 

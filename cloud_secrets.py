@@ -18,7 +18,10 @@ def put(name: str, value: str):
     print(("OK   " if r.returncode == 0 else "FAIL ") + name, r.stderr.decode(errors="ignore").strip()[:200])
 
 
-if len(sys.argv) > 1 and sys.argv[1] == "reconnect":
+if len(sys.argv) > 1 and sys.argv[1] == "settings-only":
+    s = json.loads((DATA / "settings.json").read_text(encoding="utf-8"))
+    put("TALES_SECRETS", json.dumps(s, ensure_ascii=False))
+elif len(sys.argv) > 1 and sys.argv[1] == "reconnect":
     subprocess.run([str(ROOT / ".venv" / "Scripts" / "python.exe"), "connect_youtube.py"], cwd=ROOT, check=True)
     put("YT_TOKEN", (DATA / "youtube_token.json").read_text(encoding="utf-8"))
 else:

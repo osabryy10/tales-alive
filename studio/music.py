@@ -125,3 +125,68 @@ def _write(out_file: Path, x: np.ndarray):
     subprocess.run([_ffmpeg(), "-y", "-loglevel", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2",
                     "-i", str(wav), "-c:a", "aac", "-b:a", "160k", str(out_file)], check=True)
     wav.unlink()
+
+
+# ---------------- ambience: the sound of the world under each scene ----------------
+AMBIENCE_WORDS = [
+    ("rain", r"rain|storm|drizzle|downpour|wet street|umbrella"),
+    ("sea", r"\bsea\b|ocean|waves|ship|harbou?r|shore|beach|deck|sail"),
+    ("fire", r"fire|fireplace|hearth|flames|burn|candle|lantern|lamp"),
+    ("wind", r"wind|snow|winter|cold|mountain|field|desert|frost|cliff|grave|cemetery"),
+    ("heart", r"hospital|dying|death|died|fear|terrified|heartbeat|panic|waiting|trial|verdict"),
+]
+
+
+def _ambience(kind: str, n: int, rng) -> np.ndarray:
+    t = np.arange(n) / SR
+    white = rng.standard_normal(n)
+    brown = np.cumsum(white)
+    c = np.cumsum(np.concatenate([[0], brown]))                    # fast 1-second moving average
+    k = SR
+    avg = (c[k:] - c[:-k]) / k
+    brown -= np.concatenate([np.full(k // 2, avg[0]), avg, np.full(n - len(avg) - k // 2, avg[-1])])[:n]
+    brown /= np.abs(brown).max() + 1e-9
+    if kind == "rain":
+        hiss = np.convolve(white, np.ones(6) / 6, "same") * 0.35
+        drops = (rng.random(n) < 0.0009) * rng.uniform(0.3, 1, n)
+        drops = np.convolve(drops, np.exp(-np.arange(200) / 25), "same") * 0.4
+        return hiss + drops + brown * 0.15
+    if kind == "sea":
+        swell = 0.55 + 0.45 * np.sin(2 * np.pi * t / 7.5 + rng.uniform(0, 6))
+        return np.convolve(white, np.ones(40) / 40, "same") * 2.2 * swell + brown * 0.3 * swell
+    if kind == "fire":
+        crack = (rng.random(n) < 0.0006) * rng.uniform(0.4, 1, n)
+        crack = np.convolve(crack, np.exp(-np.arange(80) / 8) * np.sign(rng.standard_normal(80)), "same") * 0.5
+        return brown * 0.35 + crack
+    if kind == "wind":
+        gust = 0.5 + 0.5 * np.sin(2 * np.pi * t / 9 + rng.uniform(0, 6)) * np.sin(2 * np.pi * t / 3.1)
+        return np.convolve(white, np.ones(25) / 25, "same") * 1.6 * (0.4 + gust * 0.6) + brown * 0.25
+    if kind == "heart":
+        beat = np.zeros(n)
+        thump = np.sin(2 * np.pi * 55 * np.arange(int(SR * 0.12)) / SR) * np.exp(-np.arange(int(SR * 0.12)) / (SR * 0.03))
+        for s in np.arange(0, n / SR, 60 / 62):
+            for off, amp in ((0, 1.0), (0.28, 0.6)):
+                a = int((s + off) * SR)
+                beat[a:a + len(thump)] += (thump * amp)[: max(0, n - a)]
+        return beat * 0.9 + brown * 0.08
+    return brown * 0.12                                                # quiet room tone
+
+
+def make_ambience(out_file: Path, scenes: list, total: float, seed: int = 7) -> Path:
+    """scenes = [(start, seconds, text)]. Picks a sound for each scene from its words; 1.5 s cross-fades."""
+    import re
+    rng = np.random.default_rng(seed)
+    n = int(SR * (total + 1))
+    out = np.zeros(n)
+    fade = int(SR * 1.5)
+    for start, secs, text in scenes:
+        kind = next((k for k, pat in AMBIENCE_WORDS if re.search(pat, text or "", re.I)), "room")
+        a, m = int(SR * start), int(SR * (secs + 1.5))
+        seg = _ambience(kind, m, rng)
+        seg /= np.abs(seg).max() + 1e-9
+        env = np.ones(m)
+        env[:fade] = np.linspace(0, 1, fade)
+        env[-fade:] = np.linspace(1, 0, fade)
+        out[a:a + m] += (seg * env)[: max(0, n - a)]
+    _write(out_file, out / (np.abs(out).max() + 1e-9) * 0.7)
+    return out_file

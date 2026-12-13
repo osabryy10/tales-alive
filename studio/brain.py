@@ -165,6 +165,8 @@ def write_story(topic: str, angle: str = "", minutes: int = 9) -> dict:
         ' "thumbnail_text": "2-4 huge words for the thumbnail",'
         ' "photo_topic": "2-4 words naming the main real subject, for finding archive photos",'
         ' "era": "time and place for picture style, e.g. Paris 1890s",'
+        ' "cast": [{"name": "how the story names them", "look": "ONE fixed appearance used in every picture: '
+        'age, face, hair colour and style, build, typical clothes of the era (true to real photos if they exist)"}],'
         ' "hook": "the cold-open narration (2-4 sentences, ends with the go-back line)",'
         ' "hook_question": "6-9 words shown big on screen during the hook",'
         f' "chapters": [{{"title": "chapter title", "feeling": "{FEELINGS}", '
