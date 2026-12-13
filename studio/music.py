@@ -172,7 +172,7 @@ def _ambience(kind: str, n: int, rng) -> np.ndarray:
     return brown * 0.12                                                # quiet room tone
 
 
-def make_ambience(out_file: Path, scenes: list, total: float, seed: int = 7) -> Path:
+def make_ambience(out_file: Path, scenes: list, total: float, seed: int = 7, hits: list = ()) -> Path:
     """scenes = [(start, seconds, text)]. Picks a sound for each scene from its words; 1.5 s cross-fades."""
     import re
     rng = np.random.default_rng(seed)
@@ -188,5 +188,15 @@ def make_ambience(out_file: Path, scenes: list, total: float, seed: int = 7) -> 
         env[:fade] = np.linspace(0, 1, fade)
         env[-fade:] = np.linspace(1, 0, fade)
         out[a:a + m] += (seg * env)[: max(0, n - a)]
-    _write(out_file, out / (np.abs(out).max() + 1e-9) * 0.7)
+    out = out / (np.abs(out).max() + 1e-9) * 0.7
+    # cinematic "boom + whoosh" at each chapter card
+    m = int(SR * 2.5)
+    tt = np.arange(m) / SR
+    boom = np.sin(2 * np.pi * (48 - 10 * tt) * tt) * np.exp(-tt * 2.2)
+    sweep = rng.standard_normal(m)
+    sweep = np.convolve(sweep, np.ones(12) / 12, "same") * np.exp(-((tt - 0.5) ** 2) / 0.08) * 0.6
+    for h in hits:
+        a = max(0, int(SR * (h - 0.5)))
+        out[a:a + m] += ((boom * 1.6 + sweep) * 0.9)[: max(0, n - a)]
+    _write(out_file, np.clip(out, -1, 1))
     return out_file

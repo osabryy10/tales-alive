@@ -1,0 +1,1 @@
+{"id": "omarsabryyy/tales-video-engine", "title": "tales-video-engine", "code_file": "engine.py", "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": true, "enable_internet": true, "dataset_sources": ["omarsabryyy/tales-frames"], "machine_shape": "NvidiaTeslaT4"}
