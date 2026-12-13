@@ -180,7 +180,8 @@ def free_photo(query: str, folder: Path, used: set, name: str, w: int = 1920, h:
 # ---------------- The app's own image makers ----------------
 ART_STYLE = ("cinematic film still from an award-winning historical drama, photorealistic, shot on ARRI Alexa with "
              "a 35mm lens, shallow depth of field, soft motivated lighting, rich period detail, natural skin "
-             "texture, emotional expression, wide 16:9 composition, no text, no letters, no watermark, "
+             "texture, emotional expression, candid moment, subject not looking at the camera, wide 16:9 composition, "
+             "no text, no letters, no watermark, no symbols, no logos, no flags, no insignia, "
              "not a painting, not a drawing, not cartoon")
 
 
