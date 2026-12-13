@@ -216,7 +216,7 @@ def _cloudflare_image(prompt: str, out: Path, w: int, h: int, seed: int) -> Path
                     "seed": (None, str(seed))})
             else:
                 r = requests.post(url, headers=hdr, timeout=180,
-                                  json={"prompt": prompt[:2000], "steps": 8, "seed": seed})
+                                  json={"prompt": prompt[:2000], "steps": 8})
             if r.ok:
                 data = r.json().get("result", {}).get("image")
                 if data:
