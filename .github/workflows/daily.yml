@@ -1,8 +1,6 @@
 name: Daily story
 # Makes tonight's story + clips, uploads to YouTube, prepares TikTok/Reels posts, updates the phone app.
 on:
-  schedule:
-    - cron: "30 17 * * *"     # 17:30 UTC = 7:30 PM Cairo
   workflow_dispatch:
     inputs:
       test:

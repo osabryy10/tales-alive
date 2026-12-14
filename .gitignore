@@ -26,3 +26,5 @@ media_out/
 media_branch/
 fonts/
 kaggle/frames/
+data/gh_timer_token.txt
+data/cf_workers_token.txt
