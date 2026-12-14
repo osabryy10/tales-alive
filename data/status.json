@@ -1,9 +1,7 @@
 {
- "started": "2026-12-14T02:20",
- "state": "ok",
- "step": "TikTok/Reels package ready: /home/runner/work/tales-alive/tales-alive/outbox/20261214-041429-at-20-deontay-wilder-almost-lost-it-all-",
- "made": [
-  "/home/runner/work/tales-alive/tales-alive/output/20261214-022701-at-19-deontay-wilder-never-boxed-then-hi"
- ],
- "finished": "2026-12-14T04:17"
+ "started": "2026-12-14T19:32",
+ "state": "error",
+ "step": "Searching trends...",
+ "error": "ReadTimeout: HTTPSConnectionPool(host='generativelanguage.googleapis.com', port=443): Read timed out. (read timeout=180)",
+ "finished": "2026-12-14T19:38"
 }
