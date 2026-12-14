@@ -3,7 +3,11 @@
     "Lead with personal, relatable decisions or mistakes rather than broad military or naval history.",
     "Frame hooks around specific ages and emotional turning points (e.g., 'At 11 years old...') to drive curiosity.",
     "Focus on well-known figures with unexpected vulnerabilities to earn initial algorithmic impressions.",
-    "Ensure the core conflict is established in the first 2 seconds of Shorts to combat zero-view distribution stalls."
+    "Ensure the core conflict is established in the first 2 seconds of Shorts to combat zero-view distribution stalls.",
+    "Anchor hooks to famous names combined with specific ages or pivotal decisions (e.g., Warren Buffett at 11), which drove our highest view count (102 views).",
+    "Eliminate vague, anonymous first-person titles like 'Why I Never Visited His Grave' or 'Alone In The Hospital', as they consistently stalled at zero views.",
+    "Prioritize short-form content to build seed audiences, as long-form deep dives are currently receiving negligible distribution (0-3 views).",
+    "Focus on relatable life/career mistakes over high-casualty military history, which failed to drive viewer retention or comments."
   ],
   "videos": [
     {
@@ -46,6 +50,19 @@
         "20261212-201748-why-i-never-visited-his-grave-shorts"
       ],
       "created": "2026-12-12T20:20"
+    },
+    {
+      "topic": "Deontay Wilder's desperate choice to save his daughter",
+      "title": "At 19, Deontay Wilder Never Boxed. Then His Baby Couldn't Walk.",
+      "folder": "/home/runner/work/tales-alive/tales-alive/output/20261214-022701-at-19-deontay-wilder-never-boxed-then-hi",
+      "type": "story",
+      "clips": [
+        "20261214-041111-at-19-deontay-wilder-gave-up-his-dream-s",
+        "20261214-041215-deontay-wilder-worked-3-jobs-to-save-her",
+        "20261214-041324-the-brutal-truth-deontay-wilder-learned-",
+        "20261214-041429-at-20-deontay-wilder-almost-lost-it-all-"
+      ],
+      "created": "2026-12-14T04:15"
     }
   ],
   "replied_comment_ids": [],
