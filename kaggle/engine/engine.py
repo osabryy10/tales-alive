@@ -10,13 +10,16 @@ OUT = "/kaggle/working"
 data = json.load(open("/tmp/jobs.json")); cast, jobs = data["cast"], data["jobs"]
 WAN, FAST = "Wan-AI/Wan2.2-TI2V-5B-Diffusers", "FastVideo/FastWan2.2-TI2V-5B-FullAttn-Diffusers"
 FILM = ("Cinematic film still from a prestige period drama, 35mm, natural skin texture, motivated soft light, shallow depth "
-        "of field, candid, nobody looks at the camera. No text, no letters, no logos, no symbols.")
+        "of field, muted natural colours, soft contrast, candid, nobody looks at the camera. Every object, building and piece of "
+        "clothing must belong to the time period, nothing modern. No text, no letters, no logos, no symbols.")
 stage, t0 = sys.argv[1], time.time()
 def log(*a): print(*a, round(time.time() - t0), "s", flush=True)
 
 if stage == "stills":
     from diffusers import Flux2KleinPipeline
     pipe = Flux2KleinPipeline.from_pretrained("black-forest-labs/FLUX.2-klein-4B", torch_dtype=torch.bfloat16)
+    # half the memory for the picture model, so a scene with two reference people still fits
+    pipe.transformer.enable_layerwise_casting(storage_dtype=torch.float8_e4m3fn, compute_dtype=torch.bfloat16)
     pipe.enable_model_cpu_offload()
     log("picture model loaded")
     def make(prompt, w, h, seed, image=None):
@@ -27,6 +30,7 @@ if stage == "stills":
         refs[name] = make(f"Casting photo of one person: {look}. Neutral expression, plain grey background, head and "
                           "shoulders, facing the camera, photorealistic, natural skin.", 768, 768, 11)
         refs[name].save(f"{OUT}/ref_{name}.jpg", quality=95)
+        refs[name] = refs[name].resize((512, 512))
     for n, j in enumerate(jobs):
         who = [w for w in j.get("who", []) if w in refs][:3]
         same = " ".join(f"The person in reference image {i + 1} is {w} ({cast[w]}): keep exactly the same face and hair."
@@ -59,13 +63,21 @@ else:
                 clean = (1 - s2) * clean + s2 * torch.randn_like(clean)
             return (clean.to(x.dtype),)
     tr = WanTransformer3DModel.from_pretrained(FAST, subfolder="transformer", torch_dtype=torch.float16)
-    vae = AutoencoderKLWan.from_pretrained(WAN, subfolder="vae", torch_dtype=torch.float32)
+    vae = AutoencoderKLWan.from_pretrained(WAN, subfolder="vae", torch_dtype=torch.float16)
     pipe = WanImageToVideoPipeline.from_pretrained(WAN, transformer=tr, vae=vae, text_encoder=None, tokenizer=None,
                                                    torch_dtype=torch.float16)
     pipe.scheduler = FewSteps()
     pipe.transformer.enable_layerwise_casting(storage_dtype=torch.float8_e4m3fn, compute_dtype=torch.float16)
     pipe.enable_model_cpu_offload()
-    pipe.vae.enable_tiling()
+    # bigger tiles with less overlap: far less repeated work when turning the result into pictures
+    pipe.vae.enable_tiling(tile_sample_min_height=384, tile_sample_min_width=384,
+                           tile_sample_stride_height=320, tile_sample_stride_width=320)
+    def timed(name, f):
+        def g(*a, **k):
+            torch.cuda.synchronize(); s = time.time(); r = f(*a, **k); torch.cuda.synchronize()
+            print("  ", name, round(time.time() - s), "s", flush=True); return r
+        return g
+    pipe.vae.encode, pipe.vae.decode = timed("encode", pipe.vae.encode), timed("decode", pipe.vae.decode)
     emb = torch.load("/tmp/emb.pt")
     log("video model loaded on card", me)
     for n, j in enumerate(jobs):
