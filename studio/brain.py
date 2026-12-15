@@ -46,17 +46,23 @@ def _ask_gemini(s, prompt: str) -> str:
     body = {"system_instruction": {"parts": [{"text": _system(s)}]},
             "contents": [{"role": "user", "parts": [{"text": prompt}]}]}
     last = ""
-    for attempt in range(6):  # busy / rate-limited -> wait and try a backup model
+    for attempt in range(10):  # slow / busy / rate-limited -> wait and try a backup model
         model = models[attempt % len(models)]
-        r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                          headers={"x-goog-api-key": s["gemini_api_key"]}, json=body, timeout=180)
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                              headers={"x-goog-api-key": s["gemini_api_key"]}, json=body, timeout=180)
+        except requests.RequestException as e:   # no answer in time / connection dropped
+            last = f"Gemini did not answer ({type(e).__name__})"
+            print(f"{last}, trying again...", flush=True)
+            time.sleep(min(5 * (attempt + 1), 30))
+            continue
         if r.status_code == 200:
             parts = r.json()["candidates"][0]["content"]["parts"]
             return "".join(p.get("text", "") for p in parts if not p.get("thought"))
         last = f"Gemini error {r.status_code}: {r.text[:300]}"
         if r.status_code not in (429, 500, 503, 404):
             break
-        time.sleep(5 * (attempt + 1))
+        time.sleep(min(5 * (attempt + 1), 30))
     raise BrainError(last)
 
 

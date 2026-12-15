@@ -166,9 +166,10 @@ def upload_pending(progress=print, days: int = 7) -> int:
 def run_with_status():
     """Runs one autopilot shift and records what happened in data/status.json for the phone app."""
     import json
+    import time
     import traceback
     from datetime import datetime
-    from .config import DATA
+    from .config import DATA, OUTPUT
     status_file = DATA / "status.json"
     st = {"started": datetime.now().isoformat(timespec="minutes"), "state": "running", "step": "starting"}
 
@@ -179,7 +180,18 @@ def run_with_status():
 
     progress("starting")
     try:
-        made = autopilot(progress)
+        before = {p.name for p in OUTPUT.iterdir()} if OUTPUT.exists() else set()
+        for go in range(3):
+            try:
+                made = autopilot(progress)
+                break
+            except Exception:  # noqa: BLE001
+                # start over only if nothing was made yet, so a story is never made or uploaded twice
+                if go == 2 or {p.name for p in OUTPUT.iterdir()} - before:
+                    raise
+                traceback.print_exc()
+                progress(f"Something went wrong, starting again in 3 minutes (try {go + 2} of 3)...")
+                time.sleep(180)
         st.update(state="ok", made=[str(m) for m in made])
     except Exception as e:  # noqa: BLE001
         traceback.print_exc()
