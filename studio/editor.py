@@ -144,7 +144,7 @@ def build_video(video: dict, settings: dict, progress=lambda msg: None) -> Path:
 SW, SH = 1920, 1080
 # cinematic finish on every shot: gentle contrast, slightly muted warm colours, soft vignette, fine film grain
 FILM_LOOK = (",eq=contrast=1.07:saturation=0.9:gamma=0.97,colorbalance=rs=0.03:bs=-0.03:rh=0.02:bh=-0.02,"
-             "vignette=PI/5,noise=alls=5:allf=t")
+             "vignette=PI/5,noise=alls=3:allf=t")
 MUSIC = OUTPUT.parent / "music"   # drop royalty-free .mp3 files here for background music
 MUSIC.mkdir(exist_ok=True)
 
@@ -232,21 +232,14 @@ def build_story(story: dict, settings: dict, progress=lambda msg: None) -> tuple
             src = None if pic or not modern else stock_clip(what, settings, folder, used, vertical=False)
             if pic:
                 frames = int(sdur * 30) + 1
-                OW, OH = SW + 60, SH + 34   # a little extra picture for the handheld sway
-                if shot_no % 2 == 0:   # slow push-in
-                    mvf = (f"scale=2880:1620,zoompan=z='1+0.12*on/{frames}':x='iw/2-(iw/zoom/2)':"
-                           f"y='ih/2-(ih/zoom/2)':d=1:s={OW}x{OH}:fps=30")
-                else:                  # slow drift across the picture
-                    fx = [f"(iw-ow)*t/{sdur:.2f}", f"(iw-ow)*(1-t/{sdur:.2f})"][(shot_no // 2) % 2]
-                    mvf = f"scale={int(SW * 1.16)}:{int(SH * 1.16)},crop={OW}:{OH}:x='{fx}':y='(ih-oh)/2',fps=30"
-                # handheld camera: tiny, slow, never-repeating sway so the frame breathes like a real camera
-                ph = shot_no * 1.7
-                mvf += (f",crop={SW}:{SH}:x='30+20*sin(t*0.7+{ph:.1f})+6*sin(t*1.9+{ph:.1f})':"
-                        f"y='17+10*sin(t*0.9+{ph:.1f})+4*sin(t*2.3)',format=yuv420p")
-                if re.search(r"candle|fire|lamp|lantern|flame|hearth|torch", f"{what} {sc['line']}", re.I):
-                    mvf += ",eq=brightness='0.03*sin(t*11)+0.02*sin(t*27)+0.01*sin(t*53)':eval=frame"   # flicker
-                mvf += FILM_LOOK
-                _run(["-loop", "1", "-framerate", "30", "-i", pic.name, "-t", f"{sdur:.3f}", "-vf", mvf,
+                # one slow, perfectly smooth camera move per picture (no handheld sway: it looked like shaking)
+                # the picture is enlarged 4x first, so each step of the move is far smaller than a pixel
+                e = f"(on/{frames})"
+                z, x = [(f"1+0.08*{e}", "iw/2-(iw/zoom/2)"), ("1.08", f"(iw-iw/zoom)*{e}"),
+                        (f"1.08-0.08*{e}", "iw/2-(iw/zoom/2)"), ("1.08", f"(iw-iw/zoom)*(1-{e})")][shot_no % 4]
+                mvf = (f"scale={SW * 4}:{SH * 4},zoompan=z='{z}':x='{x}':y='ih/2-(ih/zoom/2)':d={frames}:"
+                       f"s={SW}x{SH}:fps=30,format=yuv420p" + FILM_LOOK)
+                _run(["-i", pic.name, "-vf", mvf, "-frames:v", str(max(1, round(sdur * 30))),
                       "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", out], folder)
                 pic.unlink(missing_ok=True)
             elif src:
