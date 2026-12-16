@@ -44,21 +44,56 @@ def load_plan() -> dict | None:
 
 def arrived(plan: dict) -> dict:
     """{scene number: True if a clip came, False if it was skipped (blocked by Google)}"""
-    return {c["n"]: not c["skip"] for c in _box("GET", plan["id"]).json()}
+    return {c["n"]: not c["skip"] for c in _box("GET", plan["id"]).json() if c["n"] < 800}
+
+
+def keep_photos(plan: dict, progress=print) -> int:
+    """Puts the film's real photos in the clip box (numbers 800+). Wikipedia often tells cloud computers to slow down,
+    so this runs every evening and simply continues where it stopped. Returns how many are still missing."""
+    have = {c["n"] for c in _box("GET", plan["id"]).json()}
+    todo = [p for p in _photos(plan) if p["n"] not in have]
+    for k, p in enumerate(todo):
+        try:
+            data = _web(p["url"]).content
+            from io import BytesIO
+            from PIL import Image
+            b = BytesIO()
+            editor._fit_photo(Image.open(BytesIO(data)).convert("RGB"), 1920, 1080).save(b, "JPEG", quality=93)
+            _box("PUT", f"{plan['id']}/{p['n']}", b.getvalue())
+            time.sleep(3)
+        except Exception as e:  # noqa: BLE001
+            progress(f"{len(todo) - k} photos will be fetched tomorrow: {e}")
+            return len(todo) - k
+    return 0
+
+
+def _photos(plan: dict) -> list:
+    return [x["photo"] for x in plan["scenes"] if x["kind"] == "photo"] + plan.get("spare", [])
+
+
+def number_photos(plan: dict) -> dict:
+    for i, p in enumerate(_photos(plan)):
+        p["n"] = 800 + i
+    return plan
 
 
 # ---------------- facts and real photos ----------------
 def _web(url: str, params: dict | None = None):
     """Wikipedia, patiently: tries again when the connection drops or it is busy."""
-    for i in range(6):
+    why = ""
+    for i in range(10):
+        wait = 8 * (i + 1)
         try:
             r = requests.get(url, headers=UA, params=params, timeout=60)
             if r.ok:
                 return r
-        except requests.RequestException:
-            pass
-        time.sleep(8 * (i + 1))
-    raise RuntimeError("Wikipedia is not answering")
+            why = f"error {r.status_code}"
+            if r.headers.get("retry-after", "").isdigit():   # it says how long to wait
+                wait = max(wait, int(r.headers["retry-after"]) + 2)
+        except requests.RequestException as e:
+            why = type(e).__name__
+        time.sleep(min(wait, 60))
+    raise RuntimeError(f"Wikipedia is not answering ({why})")
 
 
 def wikipedia(title: str) -> dict:
@@ -264,7 +299,7 @@ def write_plan(wiki: dict, angle: str, ready: list = (), progress=print) -> dict
     story.update(id=f"{now:%Y%m%d}-" + re.sub(r"\W+", "-", wiki["title"].lower()).strip("-")[:30], person=wiki["title"],
                  spare=[p for p in wiki["photos"] if p["file"] not in {x["photo"]["file"] for x in sc if x["kind"] == "photo"}][:12],
                  made=now.isoformat(timespec="minutes"), due=(now + timedelta(days=7)).date().isoformat(), fixes=fixes)
-    return story
+    return number_photos(story)
 
 
 def new_film(progress=print) -> dict:
@@ -283,15 +318,12 @@ def flow_text(shots: list) -> str:
 
 
 # ---------------- the edit ----------------
-def _get_photo(p: dict, out: Path) -> Path | None:
-    from io import BytesIO
-    from PIL import Image
+def _get_photo(plan: dict, p: dict, out: Path) -> Path | None:
     try:
-        r = _web(p["url"])
-    except RuntimeError:
+        out.write_bytes(_box("GET", f"{plan['id']}/{p['n']}").content)
+        return out
+    except Exception:  # noqa: BLE001  (this photo never arrived)
         return None
-    editor._fit_photo(Image.open(BytesIO(r.content)).convert("RGB"), 1920, 1080).save(out, quality=94)
-    return out
 
 
 def build_film(plan: dict, settings: dict, progress=print, only: int = 0) -> tuple[Path, list]:
@@ -301,6 +333,7 @@ def build_film(plan: dict, settings: dict, progress=print, only: int = 0) -> tup
     scenes = [dict(x) for x in plan["scenes"]]
     if only:
         scenes = scenes[:only]
+    keep_photos(plan, progress)
     have = arrived(plan)
     folder = OUTPUT / editor._slug(plan["title"])
     folder.mkdir(parents=True, exist_ok=True)
@@ -340,16 +373,15 @@ def build_film(plan: dict, settings: dict, progress=print, only: int = 0) -> tup
             f = folder / f"clip_{x['n']}.mp4"
             f.write_bytes(_box("GET", f"{plan['id']}/{x['n']}").content)
             x["file"] = f.name
-        elif x["kind"] == "photo" and _get_photo(x["photo"], folder / f"img_{i}.jpg"):
+        elif x["kind"] == "photo" and _get_photo(plan, x["photo"], folder / f"img_{i}.jpg"):
             x["file"] = f"img_{i}.jpg"
-            time.sleep(2)
     shots = []
     for i, x in enumerate(scenes):
         if x.get("file"):
             shots.append({"file": x["file"], "photo": x.get("photo"), "a": x["start"], "b": x["end"]})
         elif shots and shots[-1]["file"].startswith("clip") and shots[-1]["b"] - shots[-1]["a"] < 9:
             shots[-1]["b"] = x["end"]
-        elif spare and _get_photo(p := spare[i % len(spare)], folder / f"img_{i}.jpg"):
+        elif spare and _get_photo(plan, p := spare[i % len(spare)], folder / f"img_{i}.jpg"):
             shots.append({"file": f"img_{i}.jpg", "photo": p, "a": x["start"], "b": x["end"]})
         elif shots:
             shots[-1]["b"] = x["end"]
@@ -450,7 +482,9 @@ def tonight(settings: dict, progress=print, test: bool = False) -> tuple[Path, l
         plan = new_film(progress)
         send("🎬 This week's film is planned", f"{plan['title']}\nOpen the app: the first 5 scenes are waiting.",
              key="plan:" + plan["id"], priority=4)
+        keep_photos(plan, progress)
         return None
+    keep_photos(plan, progress)
     have, need = arrived(plan), sum(x["kind"] == "clip" for x in plan["scenes"])
     good = sum(have.values())
     progress(f"{plan['title']}: {good} of {need} scenes are in, film day is {plan['due']}")
@@ -463,8 +497,8 @@ def finish(progress=print):
     """After the film is out: empty the clip box and plan the next film."""
     plan = load_plan()
     PLAN.unlink()
-    for n in arrived(plan):
-        _box("DELETE", f"{plan['id']}/{n}")
+    for c in _box("GET", plan["id"]).json():
+        _box("DELETE", f"{plan['id']}/{c['n']}")
     try:
         tonight(load_settings(), progress)
     except Exception as e:  # noqa: BLE001  (tomorrow evening tries again)

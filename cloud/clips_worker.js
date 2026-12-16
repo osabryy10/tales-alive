@@ -26,7 +26,8 @@ export default {
       const b = await req.arrayBuffer();
       const skip = b.byteLength === 0;   // an empty upload = "Google blocked this scene, use a real photo"
       if (b.byteLength > 25e6) return say("too big", 413);
-      if (!skip && new TextDecoder("latin1").decode(b.slice(4, 8)) !== "ftyp") return say("not a video", 415);
+      const head = new Uint8Array(b.slice(0, 2)), jpeg = +n >= 800 && head[0] === 0xff && head[1] === 0xd8;   // 800+ = real photos
+      if (!skip && !jpeg && new TextDecoder("latin1").decode(b.slice(4, 8)) !== "ftyp") return say("not a video", 415);
       await env.CLIPS.put(key, b, { metadata: { skip }, expirationTtl: 60 * 86400 });
       return say("ok");
     }
