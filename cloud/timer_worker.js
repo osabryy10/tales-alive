@@ -11,7 +11,7 @@ async function start(env, workflow) {
 }
 export default {
   async scheduled(event, env, ctx) {
-    // 17:30 UTC = 7:30 PM Cairo -> the daily story; every 30 minutes -> phone app update and notifications
+    // 17:30 UTC = 7:30 PM Cairo -> the evening shift (makes the film once its week is over); every 30 minutes -> phone app update and notifications
     ctx.waitUntil(start(env, event.cron === "30 17 * * *" ? "daily.yml" : "tick.yml"));
   },
   async fetch() { return new Response("Tales Alive timer is running."); },

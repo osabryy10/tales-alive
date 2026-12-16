@@ -33,8 +33,9 @@ def make_clips(folder: Path, words: list, settings: dict, n: int = 3, progress=p
         c = editor.cut_clip(src, start, end + 0.3, words, settings["language"], p["title"], p.get("hook", ""),
                             emotion=p.get("emotion", "grief"),
                             end_text=f"Full story on YouTube|@{settings.get('handle', 'TalesAliveStories')}")
+        credit = "\nPhotos (Wikimedia Commons, cropped): " + "; ".join(parent["photo_credits"]) if parent.get("photo_credits") else ""
         meta = {"title": p["title"],
-                "description": p.get("caption", "") + f"\n\nFull story: {parent['title']} (link above)",
+                "description": p.get("caption", "") + f"\n\nFull story: {parent['title']} (link above)" + credit,
                 "tags": parent.get("tags", [])[:10], "hashtags": ["#shorts", *parent.get("hashtags", [])],
                 "tiktok_caption": p.get("caption", ""), "reels_caption": p.get("caption", ""),
                 "parent": folder.name, "emotion": p.get("emotion", "grief")}
@@ -83,6 +84,36 @@ def learn(settings: dict, progress=print) -> dict:
     return result
 
 
+def weekly_film(s: dict, youtube_ready: bool, progress=print) -> list:
+    """Every evening: plan / wait for scenes / make the film when its week is over, then Shorts, TikTok and Reels."""
+    import os
+    from . import film
+    test = bool(os.environ.get("TALES_TEST"))
+    done = film.tonight(s, progress, test)
+    if not done:
+        return []
+    folder, words = done
+    meta = film.json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
+    progress("Making the thumbnail...")
+    editor.make_thumbnail(folder, meta.get("thumbnail_text") or meta["title"], at=0.05)
+    clips = make_clips(folder, words, s, int(s.get("clips_per_story", 4)), progress)
+    if test:
+        return [folder]
+    log_video({"topic": meta["person"], "title": meta["title"], "folder": str(folder), "type": "story",
+               "clips": [c.name for c in clips]})
+    for c in clips:
+        progress(f"TikTok/Reels package ready: {publish.package_for_socials(c)}")
+    if youtube_ready:
+        for f in [folder, *clips]:
+            progress(f"Uploaded: https://youtu.be/{publish.upload_youtube(f, s['youtube_privacy'])}")
+        try:
+            progress(learn(s, progress).get("summary", ""))
+        except Exception as e:  # noqa: BLE001
+            progress(f"Learning step skipped: {e}")
+    film.finish(progress)
+    return [folder, *clips]
+
+
 def autopilot(progress=print) -> list:
     s = load_settings()
     import os
@@ -101,6 +132,8 @@ def autopilot(progress=print) -> list:
             upload_pending(progress)
         except Exception as e:  # noqa: BLE001
             progress(f"Could not upload waiting videos yet: {e}")
+    if s.get("mode") == "film":
+        return weekly_film(s, youtube_ready, progress)
     if youtube_ready:
         try:
             progress(learn(s, progress).get("summary", ""))
@@ -203,8 +236,10 @@ def run_with_status():
         from .notify import send
         if os.environ.get("TALES_TEST"):
             pass
+        elif st["state"] == "ok" and not made:
+            pass   # a quiet evening: the film is still waiting for its scenes or its day
         elif st["state"] == "ok":
-            send("🎬 New story is ready", f"{len(made)} new videos made. Your TikTok and Reels posts are waiting — "
+            send("🎬 Your new film is ready", f"{len(made)} new videos made. Your TikTok and Reels posts are waiting — "
                  "tap to post them.", priority=4, tags="movie_camera")
         else:
             send("⚠️ Tonight's video failed", "Tap to open the app and press Try again.", priority=5, tags="warning")

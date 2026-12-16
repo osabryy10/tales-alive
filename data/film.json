@@ -1,0 +1,618 @@
+{
+ "title": "The Boy Who Kept Getting Up: The Mohamed Salah Story",
+ "thumbnail_text": "HE KEPT GETTING UP",
+ "hook_question": "",
+ "description": "A 14-year-old boy leaves a small Egyptian village with a bag and a dream. Training is three hours away. In London he barely plays. And then, one night in 2017, a whole country holds its breath.\n\nThis is the true story of Mohamed Salah.\nSubscribe to Tales Alive for a new true story every week.",
+ "tags": [
+  "Mohamed Salah",
+  "Mo Salah story",
+  "Mohamed Salah documentary",
+  "Salah childhood",
+  "Tales Alive",
+  "emotional true stories",
+  "football documentary",
+  "Liverpool",
+  "Egypt football",
+  "inspirational sports story",
+  "overcoming failure",
+  "biography",
+  "perseverance",
+  "African football",
+  "short documentary"
+ ],
+ "hashtags": [
+  "#MohamedSalah",
+  "#TalesAlive",
+  "#TrueStory",
+  "#Resilience"
+ ],
+ "pinned_comment": "When did you keep going, even when it felt impossible?",
+ "scenes": [
+  {
+   "kind": "clip",
+   "line": "London, 2014. Mohamed Salah has played badly, and his manager has criticised him in public.",
+   "prompt": "A dim football changing room after a match, humming fluorescent light. A lean young man with short curly black hair, seen only from behind, sits alone on a bench in a dark tracksuit, head bowed. An old kit man with white hair comes in to collect towels, stops, looks at him with deep pity, and quietly leaves a cup of tea beside him on the bench before walking out.",
+   "photo": "",
+   "ready": "",
+   "label": "London, 2014",
+   "chapter": "",
+   "feeling": "regret",
+   "n": 1,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "He is twenty-two. His dream is slipping away. But to understand this man, you must meet the boy.",
+   "prompt": "A wet concrete stadium tunnel at night, rain dripping from metal beams. A lean young man with short curly black hair, seen only from behind, in a dark tracksuit walks slowly away into the shadows with his bag dragging from one hand. He stops, one hand against the wall, shoulders sinking, then walks on as the lights go out one by one behind him.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "regret",
+   "n": 2,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Nagrig, a village in the Nile Delta. A boy leaves home, with a bag, and a dream.",
+   "prompt": "Dawn at a mud-brick village by green fields in the Nile Delta: the boy, seen from behind in a light grey hoodie with a big blue sports bag, hugs a weeping woman in a flowered headscarf at a doorway, then walks away down a dirt road while she wipes her eyes",
+   "photo": "",
+   "ready": "a",
+   "label": "Nagrig, Egypt, 2006",
+   "chapter": "The Dream",
+   "feeling": "hope",
+   "n": 3,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "The scout had come to watch another child. But he could not stop looking at Salah.",
+   "prompt": "A dusty rural dirt field in harsh midday sun. A scout in sunglasses and a faded polo shirt watches from the sideline, his jaw dropping in genuine disbelief as he lowers his clipboard, watching the quick silhouette of a young player dart past the goal frame.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 4,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "He is fourteen. Training is three hours away. Again and again, he misses school, just to make the journey.",
+   "prompt": "Rainy night inside a crowded old bus with neon lights outside: an old man in a brown galabeya and white cap gently covers the sleeping boy (dark hoodie, red sports bag, face hidden) with a knitted blanket",
+   "photo": "",
+   "ready": "b",
+   "label": "The road to Cairo",
+   "chapter": "",
+   "feeling": "loneliness",
+   "n": 5,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "At fifteen, he is moved up to the men's team. He still has the body of a child.",
+   "prompt": "Extreme close-up: a boy's muddy, bruised hands tie a worn muddy black leather boot, the old lace frays, he knots it back together and pulls it tight",
+   "photo": "",
+   "ready": "c",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 6,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "So they give him a special diet, special training, and ask that small body to hurry.",
+   "prompt": "A stark indoor gymnasium smelling of sweat and iron. A trainer in a black tracksuit stands over a young athlete seen from behind doing pushups on a rubber mat, the trainer's face shifting from strict sternness to quiet concern as the boy's trembling arms give out.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 7,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "But the goals do not come. After matches, in the dressing room, he is sometimes in tears.",
+   "prompt": "A tiled, steamy locker room after sunset. Seen from behind, a young athlete sits on a low wooden bench with his head buried in a damp towel, his shoulders shaking with silent sobs. A teammate approaches, placing a comforting hand on his back with gentle pity.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "grief",
+   "n": 8,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "His coach said those tears did only one thing. They made him want to become better.",
+   "prompt": "Night, heavy rain, one floodlight, a muddy pitch: the boy from behind in a blue shirt and black shorts sprints, falls hard, stays on his knees, then gets up and runs again",
+   "photo": "",
+   "ready": "d",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 9,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Then, in February 2012, there is a riot at a stadium in Port Said. And football in Egypt stops.",
+   "prompt": "Dusk outside an old locked football stadium in Egypt, 2012. A heavy chain hangs on the iron gate. A grieving father in his fifties with a grey moustache slowly ties a white scarf to the bars among candles and flowers, then rests his forehead against the gate and closes his wet eyes. Wind moves the candle flames.",
+   "photo": "",
+   "ready": "",
+   "label": "Cairo, 2012",
+   "chapter": "The Price",
+   "feeling": "fear",
+   "n": 10,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "A Swiss club invites Egypt's young players for a friendly. He plays only one half. He scores twice.",
+   "prompt": "A crisp European football stadium under overcast skies. Seen from behind, a forward in an all-white sports kit celebrates toward the corner flag as opposing defenders fall to their knees, their faces twisted in shock and disbelief at his sudden explosive speed.",
+   "photo": "",
+   "ready": "",
+   "label": "Basel, Switzerland",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 11,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Basel wants him. So he moves to a country where he cannot speak the language.",
+   "prompt": "A freezing European street dusted with pale snow at twilight. Seen from behind, a solitary young man in a heavy black winter coat walks along the cobblestones. Passing pedestrians in wool scarves glance past him indifferently as his breath turns to white mist in the freezing air.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "loneliness",
+   "n": 12,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "photo",
+   "photo": {
+    "file": "Egypt against Tunisia 2012.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Egypt_against_Tunisia_2012.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "CC BY-SA 4.0",
+    "by": "Saiflee100",
+    "about": "Tunisia-Egypt in a friendly match in October 2012 in Abu Dhabi."
+   },
+   "line": "He is already wearing the shirt of Egypt.",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Goal after goal, Europe begins to notice him. And then, London calls.",
+   "prompt": "A massive European stadium glowing under towering floodlights. Confetti drifts through the cold night air. Seen from behind, a forward in a red jersey runs toward the roaring home crowd, raising both hands upward as spectators in the front row leap to their feet in ecstasy.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 13,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Chelsea. It should be the moment that changes everything.",
+   "prompt": "Early morning in London, 2014, soft mist. A lean young man with short curly black hair, seen only from behind, in a smart dark coat stands on a bridge with a small suitcase beside him, looking at the huge grey city across the river. He breathes in, his breath turns to fog, he straightens his back, picks up the suitcase and walks toward the city.",
+   "photo": "",
+   "ready": "",
+   "label": "London, 2014",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 14,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "But within months, reports say he could be sent home, for military service.",
+   "prompt": "A luxury apartment window overlooking a foggy, gray city skyline at dusk. A young man stands in silhouette, holding a ringing phone in his hand without answering. On the glass, his breath clouds the cold pane while raindrops streak down outside in the gloom.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "fear",
+   "n": 15,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "His place in a study programme has been cancelled. One stamp, on one paper.",
+   "prompt": "A dim, bureaucratic government office in Cairo. Stacks of paper files cover a wooden desk. A clerk in a worn grey suit adjusts thick glasses, stamping an official document with red ink, his stern face showing complete indifference to the life-altering consequence of the paper.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "fear",
+   "n": 16,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "It takes a meeting with Egypt's prime minister to save his career.",
+   "prompt": "A long marble corridor in an old Cairo government building, tall windows, dusty afternoon light. A lean young man with short curly black hair, seen only from behind, in a dark suit sits on a wooden bench outside closed wooden doors, hands clasped tight, one foot tapping. The doors open, warm light falls on him, his shoulders drop with relief and he slowly stands up.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 17,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Back in London, he waits. All season long, he gets only three league matches.",
+   "prompt": "Freezing rain on an empty row of substitute seats beside a football pitch at night. A lean young man with short curly black hair, seen only from behind, sits at the far end in a thick dark winter coat, rain dripping from the plastic roof in front of him. He pulls off his gloves, looks down at his clean, unused football boots with studs, and slowly wipes a raindrop from one.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "The Lowest Point",
+   "feeling": "loneliness",
+   "n": 18,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "And he does not score. Not once.",
+   "prompt": "An empty training pitch in England in grey morning fog. A lean young man with short curly black hair, seen only from behind, in a plain dark training top kicks a football toward a goal with a white net; it hits the post with a hollow ring and rolls away into the fog. He stands still with his hands on his head, then lowers them and walks after the ball alone.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "grief",
+   "n": 19,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "So he packs his bag for Italy. And nobody can promise him that he will ever come back.",
+   "prompt": "A dimly lit London flat at midnight. Rain lashes against the dark windows. Seen from behind, a solitary figure zips shut a battered black suitcase on the wooden floor. He hesitates, his trembling hand resting on the handle before turning off the bedside lamp.",
+   "photo": "",
+   "ready": "",
+   "label": "London, 2015",
+   "chapter": "",
+   "feeling": "grief",
+   "n": 20,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "In Florence, something wakes up. He is scoring again.",
+   "prompt": "Golden morning in a narrow old street in Florence, Italy, 2015. A lean young man with short curly black hair, seen only from behind, in a plain purple training top juggles a football with three laughing local children. A grandmother in an apron leans from her window with shutters, watching, her hand on her heart, and begins to laugh and clap. Pigeons burst into the air.",
+   "photo": "",
+   "ready": "",
+   "label": "Florence, 2015",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 21,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Then, in Rome, a ligament in his ankle tears. And once more, he has to stop.",
+   "prompt": "A medical clinic examination room bathed in sterile white light. A doctor in a white coat carefully examines a swollen ankle resting on an examination table. The doctor shakes his head somberly, pointing at an X-ray screen as a physiotherapist watches with furrowed brow.",
+   "photo": "",
+   "ready": "",
+   "label": "Rome, 2015",
+   "chapter": "",
+   "feeling": "fear",
+   "n": 22,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Step by step, he has to trust that foot again.",
+   "prompt": "An empty rehabilitation gym at dawn. Seen from behind, an athlete hobbles on crutches across blue rubber flooring, his breathing heavy and strained. In the background, a fitness trainer watches from a doorway with folded arms, his face etched with anxious worry.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "loneliness",
+   "n": 23,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Later, two whole months pass without a goal. He keeps going, until they come back.",
+   "prompt": "A rainy training ground after sunset. Floodlights cast long shadows on empty turf. Seen from behind, a player stands alone in the wet grass, staring at an empty goal net as rain pours down. An assistant coach watches through a steamy clubhouse window with sad eyes.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 24,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "2017. England calls again. This time, it is Liverpool. And this time, he is ready.",
+   "prompt": "A silent red-brick training complex at dawn. Frost glimmers on the manicured grass. Seen from behind, an athlete in a heavy black training top sprints toward a white line, touching it and turning instantly with ferocious speed, while an early ground worker pauses and smiles.",
+   "photo": "",
+   "ready": "",
+   "label": "Liverpool, 2017",
+   "chapter": "The Rise",
+   "feeling": "hope",
+   "n": 27,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "The player Chelsea let go scores, and scores, and scores, until a whole stadium is on its feet.",
+   "prompt": "The exterior of a roaring red stadium under dramatic twilight clouds. Crowds of supporters wearing red scarves cheer and wave their arms in wild celebration. Seen from behind, a forward raises both fists toward the stands as red flares fill the chilly evening air with smoke.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 28,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "October 2017. One more goal, and Egypt goes to its first World Cup since 1990.",
+   "prompt": "A packed small Egyptian street cafe at night, 2017. Grandfathers in galabeyas, fathers and young boys stare up at a glowing television that is out of frame, in total tense silence. Hands cover mouths, an old man with a white moustache grips his prayer beads and whispers, a little boy squeezes his father's arm. Nobody breathes.",
+   "photo": "",
+   "ready": "",
+   "label": "Egypt, October 2017",
+   "chapter": "",
+   "feeling": "fear",
+   "n": 30,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "The last minute. A penalty. And a whole country looks at one man.",
+   "prompt": "Extreme close-up at grass level, night, stadium floodlights. Two hands gently place a white football on the penalty spot and turn it. The hands pull away. A pair of football boots with studs step back once, twice, three times, and stop. Grass trembles in the wind. Total silence except one slow breath.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "fear",
+   "n": 32,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "He scores. And Egypt cries with joy.",
+   "prompt": "A crowded narrow Cairo street at night, 2017, an explosion of joy. Men, women and children pour out of a cafe, hugging and weeping with happiness. An old man with a white moustache falls to his knees sobbing and laughing, his grandson throws his arms around his neck. Strangers embrace, car headlights shine through dust.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "love",
+   "n": 31,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Then, the Champions League final. After half an hour, his shoulder is badly hurt.",
+   "prompt": "A huge football stadium at night under white floodlights. Seen from behind, a player in a plain red shirt lies on the grass holding his left shoulder. A team doctor runs in and kneels beside him with a worried face. In the front row a young woman covers her mouth, tears filling her eyes as the crowd falls silent.",
+   "photo": "",
+   "ready": "",
+   "label": "Kyiv, 2018",
+   "chapter": "",
+   "feeling": "grief",
+   "n": 25,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "He tries to carry on. He can't. He leaves the field in tears.",
+   "prompt": "A stadium tunnel ramp leading down to the medical quarters. A player in a red jersey walks slowly off the grass, his face buried inside his collar as his shoulders shake with grief. A team doctor walking beside him gently supports his injured arm with deep sorrow.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "grief",
+   "n": 26,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "One year later, he is back in the final. And this time, he lifts the cup.",
+   "prompt": "A massive championship stage bathed in brilliant golden glitter and confetti. Players gather in wild jubilation. Seen from behind, a forward wearing a red jersey lifts a huge silver trophy high above his head as teammates jump around him, their faces radiant with pure ecstatic joy.",
+   "photo": "",
+   "ready": "",
+   "label": "Madrid, 2019",
+   "chapter": "",
+   "feeling": "hope",
+   "n": 29,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "photo",
+   "photo": {
+    "file": "Cameroun-égypte (1).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Cameroun-%C3%A9gypte_%281%29.jpg/1920px-Cameroun-%C3%A9gypte_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "by": "Jeanpierrekepseu",
+    "about": "Cette photo montre un duel entre Mohamed Salah et un joueur camerounais lors d'un match de la demi finale au stade de Olembé Yaoundé"
+   },
+   "line": "For Egypt, too, he kept coming back.",
+   "label": "Cameroon, 2022",
+   "chapter": "",
+   "feeling": "hope",
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "photo",
+   "photo": {
+    "file": "Attaque finale Egypte Sénégal CAN 2021.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Attaque_finale_Egypte_S%C3%A9n%C3%A9gal_CAN_2021.jpg/1920px-Attaque_finale_Egypte_S%C3%A9n%C3%A9gal_CAN_2021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "by": "M. L'incroyable",
+    "about": "Attaque égyptienne lors de la finale Sénégal Egypte CAN 2021"
+   },
+   "line": "Even when an African final was lost on penalties.",
+   "label": "",
+   "chapter": "",
+   "feeling": "grief",
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Years later, he arrives in Turkey. Hundreds of people are waiting, just for him.",
+   "prompt": "An airport arrival concourse at midnight glowing with bright crimson flares. Hundreds of passionate fans chant and wave team banners, their faces illuminated by red fire and smoke. Seen from behind, a player in a black coat waves his hand gently as security guards guide him forward.",
+   "photo": "",
+   "ready": "",
+   "label": "Turkey, 2026",
+   "chapter": "",
+   "feeling": "love",
+   "n": 33,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "photo",
+   "photo": {
+    "file": "Ahmed Fathy and mohamed salah.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Ahmed_Fathy_and_mohamed_salah.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "CC BY-SA 3.0",
+    "by": "Анна Нэсси",
+    "about": "Mohamed Salah, Ahmed Fathy"
+   },
+   "line": "The boy from Nagrig, now known all over the world.",
+   "label": "",
+   "chapter": "",
+   "feeling": "love",
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "And in his village, there are still streets where a small boy once played football with his friends.",
+   "prompt": "A dusty village street in the Nile Delta bathed in warm late afternoon golden light. A group of barefoot young boys joyfully chase a scuffed football toward a makeshift goal of two bricks. Old men sitting outside on wooden benches sip tea and smile with profound local pride.",
+   "photo": "",
+   "ready": "",
+   "label": "Nagrig",
+   "chapter": "",
+   "feeling": "love",
+   "n": 35,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "clip",
+   "line": "Somewhere tonight, another tired child is riding home in the dark, with a bag, and a dream.",
+   "prompt": "Night inside an old Egyptian bus, warm yellow light. A tired eight-year-old girl in a red jacket hugs a worn football, leaning against the window as street lights slide over the glass. She breathes on the window, draws a tiny goal in the fog with her finger, looks at it, and slowly smiles.",
+   "photo": "",
+   "ready": "",
+   "label": "",
+   "chapter": "",
+   "feeling": "love",
+   "n": 34,
+   "proof": "checked by hand against the Wikipedia article"
+  },
+  {
+   "kind": "photo",
+   "photo": {
+    "file": "Cameroun-égypte (2).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Cameroun-%C3%A9gypte_%282%29.jpg/1920px-Cameroun-%C3%A9gypte_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 4.0",
+    "by": "Jeanpierrekepseu",
+    "about": "Cette photo montre un duel entre Mohamed Salah et un joueur camerounais lors d'un match de la demi finale au stade de Olembé Yaoundé"
+   },
+   "line": "No road is too long, for someone who keeps getting up.",
+   "label": "",
+   "chapter": "",
+   "feeling": "hope",
+   "proof": "checked by hand against the Wikipedia article"
+  }
+ ],
+ "id": "20261216-mohamed-salah",
+ "person": "Mohamed Salah",
+ "made": "2026-12-16T21:54",
+ "due": "2026-12-23",
+ "fixes": [],
+ "spare": [
+  {
+   "file": "2022-07-21 Fußball, Männer,Freundschaftsspiel, RB Leipzig - FC Liverpool 1DX 2067 by Stepro.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2067_by_Stepro.jpg/1920px-2022-07-21_Fu%C3%9Fball%2C_M%C3%A4nner%2CFreundschaftsspiel%2C_RB_Leipzig_-_FC_Liverpool_1DX_2067_by_Stepro.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC BY-SA 4.0",
+   "by": "Steffen Prößdorf",
+   "about": "Fußball, Männer,Freundschaftsspiel, RB Leipzig - FC Liverpool: Jubel, celebration bei FC Liverpool über das Tor zum 0:1 durch Mohamed Salah (FC Liverpool, 11)"
+  },
+  {
+   "file": "Cameroun-égypte (3).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Cameroun-%C3%A9gypte_%283%29.jpg/1920px-Cameroun-%C3%A9gypte_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC BY-SA 4.0",
+   "by": "Jeanpierrekepseu",
+   "about": "Cette photo montre un duel entre Mohamed Salah et un joueur camerounais lors d'un match de la demi finale au stade de Olembé Yaoundé"
+  },
+  {
+   "file": "Célébration Egypt (1).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/C%C3%A9l%C3%A9bration_Egypt_%281%29.jpg/1920px-C%C3%A9l%C3%A9bration_Egypt_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC BY-SA 4.0",
+   "by": "Jeanpierrekepseu",
+   "about": "Les égyptiens célèbrent un but marqué lors de la CAN 2021"
+  },
+  {
+   "file": "Célébration Egypt (11).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/C%C3%A9l%C3%A9bration_Egypt_%2811%29.jpg/1920px-C%C3%A9l%C3%A9bration_Egypt_%2811%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC BY-SA 4.0",
+   "by": "Jeanpierrekepseu",
+   "about": "Les égyptiens célèbrent leur victoire contre le Cameroun en demi finale de la CAN"
+  },
+  {
+   "file": "Célébration Egypt (16).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/C%C3%A9l%C3%A9bration_Egypt_%2816%29.jpg/1920px-C%C3%A9l%C3%A9bration_Egypt_%2816%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC BY-SA 4.0",
+   "by": "Jeanpierrekepseu",
+   "about": "Les égyptiens célèbrent leur victoire contre le Cameroun en demi finale de la CAN"
+  },
+  {
+   "file": "Célébration Egypt (17).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/C%C3%A9l%C3%A9bration_Egypt_%2817%29.jpg/1920px-C%C3%A9l%C3%A9bration_Egypt_%2817%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC BY-SA 4.0",
+   "by": "Jeanpierrekepseu",
+   "about": "Les égyptiens célèbrent leur victoire contre le Cameroun en demi finale de la CAN"
+  },
+  {
+   "file": "FC RB Salzburg vs. Liverpool FC (2022-07-27, Testspiel) 37.jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/FC_RB_Salzburg_vs._Liverpool_FC_%282022-07-27%2C_Testspiel%29_37.jpg/1920px-FC_RB_Salzburg_vs._Liverpool_FC_%282022-07-27%2C_Testspiel%29_37.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC BY-SA 4.0",
+   "by": "Werner100359",
+   "about": "Testspiel"
+  },
+  {
+   "file": "FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 08.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c2/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC BY-SA 4.0",
+   "by": "Unknown",
+   "about": "Genk vs Liverpool (UEFA champions League 19/20)"
+  },
+  {
+   "file": "FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 10.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC BY-SA 4.0",
+   "by": "Werner100359",
+   "about": "UEFA Champions League 6th round Group stage"
+  },
+  {
+   "file": "FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 13.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/c/c4/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_13.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC BY-SA 4.0",
+   "by": "Werner100359",
+   "about": "UEFA Champions League 6th round Group stage"
+  },
+  {
+   "file": "FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 33.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/3/3d/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_33.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC BY-SA 4.0",
+   "by": "Werner100359",
+   "about": "UEFA Champions League 6th round Group stage"
+  },
+  {
+   "file": "FC Salzburg gegen Liverpool FC (UEFA Champions League 10.Dezember 2019) 39.jpg",
+   "url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/FC_Salzburg_gegen_Liverpool_FC_%28UEFA_Champions_League_10.Dezember_2019%29_39.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+   "license": "CC BY-SA 4.0",
+   "by": "Werner100359",
+   "about": "UEFA Champions League 6th round Group stage"
+  }
+ ]
+}

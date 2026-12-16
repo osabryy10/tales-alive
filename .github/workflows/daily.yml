@@ -1,10 +1,10 @@
-name: Daily story
-# Makes tonight's story + clips, uploads to YouTube, prepares TikTok/Reels posts, updates the phone app.
+name: Weekly film
+# Runs every evening: plans the week's film, makes it when its scenes are in and its day has come, cuts Shorts, uploads.
 on:
   workflow_dispatch:
     inputs:
       test:
-        description: Quick test (1-minute story, nothing uploaded)
+        description: Quick test (first 13 scenes of the film, nothing uploaded)
         type: boolean
         default: false
 
@@ -53,7 +53,7 @@ jobs:
         run: |
           git clone -q --depth 1 --branch media "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media_branch || mkdir -p media_branch
           rm -rf media_branch/.git
-      - name: Make tonight's story
+      - name: Evening shift
         env:
           TALES_SECRETS: ${{ secrets.TALES_SECRETS }}
           TALES_TEST: ${{ inputs.test && '1' || '' }}

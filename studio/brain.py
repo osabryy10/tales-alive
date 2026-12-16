@@ -50,7 +50,7 @@ def _ask_gemini(s, prompt: str) -> str:
         model = models[attempt % len(models)]
         try:
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                              headers={"x-goog-api-key": s["gemini_api_key"]}, json=body, timeout=180)
+                              headers={"x-goog-api-key": s["gemini_api_key"]}, json=body, timeout=300)
         except requests.RequestException as e:   # no answer in time / connection dropped
             last = f"Gemini did not answer ({type(e).__name__})"
             print(f"{last}, trying again...", flush=True)

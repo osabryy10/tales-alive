@@ -9,9 +9,9 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
           "https://www.googleapis.com/auth/youtube.force-ssl"]
 
 
-AI_NOTE = ("ℹ️ Made with AI: the narration is an AI voice and some scenes are AI-generated images; "
-           "archive photos are public domain. The story is based on real historical events.")
-AI_TAG = "🎙 AI voice · AI-generated images"
+AI_NOTE = ("ℹ️ Made with AI: the narration is an AI voice and some scenes are AI-generated; "
+           "real photos are credited. The story is based on real events.")
+AI_TAG = "🎙 AI voice · AI-generated scenes"
 
 
 class PublishError(RuntimeError):

@@ -13,7 +13,7 @@ from pathlib import Path
 import tornado.ioloop
 import tornado.web
 
-from .config import DATA, OUTBOX, OUTPUT, ROOT, YT_TOKEN, load_memory
+from .config import DATA, OUTBOX, OUTPUT, ROOT, YT_TOKEN, load_memory, load_settings
 
 PORT = 8502
 DONE_FILE = DATA / "phone_done.json"
@@ -85,7 +85,32 @@ def yt_data(ids: list):
     return data
 
 
+def film_plan() -> dict | None:
+    return _json(DATA / "film.json", None)
+
+
+def film_day(plan: dict) -> str:
+    return f"{max(datetime.fromisoformat(plan['due']), datetime.now()):%A %d %b} at 7:30 PM"
+
+
+def film_html() -> str:
+    """This week's film: the next five scenes to make in Google Flow, filled in live on the phone."""
+    plan = film_plan()
+    if not plan:
+        return ""
+    from .film import ENOUGH, PER_DAY, flow_text
+    shots = [{"n": x["n"], "line": x["line"], "prompt": x["prompt"]} for x in plan["scenes"] if x["kind"] == "clip"]
+    data = {"id": plan["id"], "box": load_settings().get("film_box", ""), "per": PER_DAY, "shots": shots,
+            "need": -(-len(shots) * ENOUGH // 1), "text": flow_text([{"n": "@", "prompt": "@"}]).split("VIDEO @")[0]}
+    blob = json.dumps(data, ensure_ascii=False).replace("<", "\\u003c")
+    return (f'<h2>This week\'s film</h2><div class="card"><div class="t">{_e(plan["title"])}</div>'
+            f'<div class="m" id="fcount">Checking which scenes are in...</div><div class="bar" id="fbar" style="width:0"></div>'
+            f'</div><div id="film"></div><script>const FILM={blob}</script>')
+
+
 def next_run() -> str:
+    if CLOUD and (plan := film_plan()):
+        return film_day(plan)
     if CLOUD:
         n = datetime.now().replace(hour=19, minute=30, second=0, microsecond=0)
         return ("Today at 7:30 PM" if datetime.now() < n else "Tomorrow at 7:30 PM") + " (cloud)"
@@ -218,6 +243,7 @@ nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#12141bee;bac
 nav a{flex:1;text-align:center;color:var(--muted);text-decoration:none;font-size:11px}
 nav a div{font-size:23px} nav a.on{color:var(--gold)}
 .page{display:none} .page.on{display:block}
+.code{width:100%;padding:13px;border-radius:12px;border:1px solid #2f3445;background:var(--card2);color:var(--text);font-size:17px}
 .empty{text-align:center;color:var(--muted);padding:30px}
 .toast{position:fixed;left:14px;right:14px;bottom:96px;background:#2b3040;border-radius:14px;padding:14px;display:none;font-size:15px}
 svg{width:100%;height:90px}
@@ -254,6 +280,32 @@ window.addEventListener('touchmove',e=>{if(y0===null)return;const d=e.touches[0]
  document.getElementById('ptr').style.height=(d>70?34:0)+'px'},{passive:true});
 window.addEventListener('touchend',e=>{const p=document.getElementById('ptr');if(y0!==null&&p.style.height=='34px'){p.textContent='Reloading…';reload()}y0=null});
 tab(localStorage.tab||'today');setTimeout(prep,300);
+const el=(t,c,x)=>{const e=document.createElement(t);e.className=c||'';if(x)e.textContent=x;return e};
+const fbox=(m,n,b)=>fetch(FILM.box+'/'+FILM.id+(n?'/'+n:''),{method:m,body:b,headers:{Authorization:'Bearer '+(localStorage.film||'')}});
+function ftext(l){return FILM.text.replace('Make 1 ','Make '+l.length+' ')+l.map(s=>'VIDEO '+s.n+': '+s.prompt).join(' ')}
+async function film(){if(typeof FILM=='undefined')return;const box=document.getElementById('film'),cnt=document.getElementById('fcount');
+ let r;try{r=localStorage.film?await fbox('GET'):{status:401}}catch(e){cnt.textContent='No connection. Pull down to try again.';return}
+ box.replaceChildren();
+ if(r.status==401){cnt.textContent='Type your film code once to unlock the scenes.';const c=el('div','card'),i=el('input','code'),b=el('button','btn gold','Unlock');
+  i.placeholder='Film code';i.autocapitalize='none';i.autocomplete='off';
+  b.onclick=()=>{localStorage.film=i.value.trim().toLowerCase();film().then(()=>{if(box.querySelector('.code'))toast('That code is not right, try again.')})};
+  c.append(i,b);box.append(c);return}
+ const got=await r.json(),have=new Set(got.map(g=>g.n)),ok=got.filter(g=>!g.skip).length;
+ cnt.textContent=ok+' of '+FILM.shots.length+' scenes are in'+(ok>=FILM.need?' · enough for the film ✅':' · the film needs at least '+FILM.need);
+ document.getElementById('fbar').style.width=ok/FILM.shots.length*100+'%';
+ const next=FILM.shots.filter(s=>!have.has(s.n)).slice(0,FILM.per);
+ if(!next.length){box.append(el('div','empty','🎉 All scenes are in'));return}
+ const c=el('div','card hero'),b=el('button','btn gold','1. Copy these '+next.length+' scenes and open Flow');
+ c.append(el('div','t','Next '+next.length+' scenes'),el('div','m','In Flow: paste, send, tap Approve (free credits only). When they are ready, download each one (720p) and add it below.'),b);
+ b.onclick=()=>{copy(ftext(next));window.open('https://flow.google.com/','_blank')};box.append(c);
+ for(const s of next){const k=el('div','card'),f=el('input'),a=el('button','btn','2. Add video '+s.n),x=el('button','btn ghost','Google blocked this one');
+  k.append(el('div','t','Scene '+s.n),el('div','m',s.prompt.slice(0,170)+'…'),f,a,x);f.type='file';f.accept='video/*';f.style.display='none';
+  a.onclick=()=>f.click();
+  f.onchange=async()=>{const v=f.files[0];if(!v)return;a.disabled=true;a.textContent='Sending…';
+   try{const q=await fbox('PUT',s.n,v);if(!q.ok)throw await q.text();a.textContent='✓ Scene '+s.n+' is in';x.remove();toast('Scene '+s.n+' is in ✓')}
+   catch(e){a.disabled=false;a.textContent='2. Add video '+s.n;toast('Could not send it ('+(typeof e=='string'?e:'connection')+'). Try again.')}};
+  x.onclick=async()=>{if((await fbox('PUT',s.n,new Blob([]))).ok)k.remove()};box.append(k)}}
+film();
 """
 
 
@@ -280,7 +332,7 @@ def page() -> str:
 
     # ---- Today ----
     todo = [t for t in tl if t["type"] in ("post", "public")]
-    today = [f"""<div class="card hero"><div class="m">Next new story</div><div class="big">🎬 {_e(next_run())}</div>
+    today = [f"""<div class="card hero"><div class="m">Next film</div><div class="big">🎬 {_e(next_run())}</div>
       <div class="m" style="margin-top:6px">Last run: {_e(status.get('finished') or status.get('started') or 'not yet')}
       {' · ✅ OK' if status.get('state') == 'ok' else ''}</div>
       <div class="m">Tasks left: <b id="left" style="color:var(--gold)">{len(todo)}</b></div></div>"""]
@@ -292,6 +344,7 @@ def page() -> str:
                    if t.get("action") else "")
             today.append(f'<div class="card"><div class="row"><div class="icon">{t["icon"]}</div><div>'
                          f'<div class="t">{_e(t["title"])}</div><div class="m">{_e(t["text"])}</div></div></div>{btn}</div>')
+    today.append(film_html())
     today.append("<h2>Post these</h2>")
     if not todo:
         today.append('<div class="empty">🎉 Nothing to do right now</div>')
@@ -381,7 +434,7 @@ def page() -> str:
 <div class="page" id="today">{''.join(today)}</div>
 <div class="page" id="stats">{''.join(st_html)}</div>
 <div class="page" id="videos"><h2>All videos</h2>{''.join(v_html)}
-  <h2>Laptop</h2><div class="card"><div class="t">Make a new story now</div><div class="m">Don't wait for the schedule.</div>
+  <h2>Cloud</h2><div class="card"><div class="t">Check the film now</div><div class="m">Makes the film if its day has come and enough scenes are in.</div>
   <button class="btn gold" onclick="act('run')">Start now</button></div></div>
 <div class="toast" id="toast"></div>
 <nav><a data-p="today" onclick="tab('today')"><div>✅</div>Today</a><a data-p="stats" onclick="tab('stats')"><div>📊</div>Stats</a>
@@ -461,6 +514,13 @@ def check_and_notify():
                 elif t["type"] == "fix" and t.get("action") == "reconnect":
                     send("🔌 YouTube disconnected", "Tap, then press Reconnect now.", key=f"disc:{now:%Y%m%d}",
                          priority=5, tags="warning")
+            plan = film_plan()
+            if plan and now.hour >= 22:   # the free Flow credits are back at 21:56
+                from .film import PER_DAY, arrived
+                left = sum(x["kind"] == "clip" for x in plan["scenes"]) - len(arrived(plan))
+                if left > 0:
+                    send("🎥 Today's film scenes", f"{min(left, PER_DAY)} scenes to make in Google Flow, {left} left for "
+                         f"“{plan['title']}”. Tap to open the app.", key=f"film:{now:%Y%m%d}", priority=4, tags="clapper")
             subs = int(ch.get("subscriberCount", 0)) if yt_ok else 0
             for m in (10, 50, 100, 250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000):
                 if subs >= m:
