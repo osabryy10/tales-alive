@@ -95,7 +95,7 @@ def weekly_film(s: dict, youtube_ready: bool, progress=print) -> list:
     folder, words = done
     meta = film.json.loads((folder / "metadata.json").read_text(encoding="utf-8"))
     progress("Making the thumbnail...")
-    editor.make_thumbnail(folder, meta.get("thumbnail_text") or meta["title"], at=0.05)
+    editor.make_thumbnail(folder, meta.get("thumbnail_text") or meta["title"], at=0.98)
     clips = make_clips(folder, words, s, int(s.get("clips_per_story", 4)), progress)
     if test:
         return [folder]

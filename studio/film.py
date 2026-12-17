@@ -356,6 +356,7 @@ def build_film(plan: dict, settings: dict, progress=print, only: int = 0) -> tup
             d += 3
         editor._run(["-i", f"line_{i}.mp3", "-af", f"aresample=48000,adelay={int(lead * 1000)}:all=1,apad", "-t", f"{d:.4f}",
                      "-ac", "1", f"line_{i}.wav"], folder)
+        ws = _punctuate(x["line"], ws)
         words += [{**q, "start": q["start"] + t + lead, "end": q["end"] + t + lead} for q in ws]
         starts.append(t)
         t += d
@@ -379,7 +380,7 @@ def build_film(plan: dict, settings: dict, progress=print, only: int = 0) -> tup
     for i, x in enumerate(scenes):
         if x.get("file"):
             shots.append({"file": x["file"], "photo": x.get("photo"), "a": x["start"], "b": x["end"]})
-        elif shots and shots[-1]["file"].startswith("clip") and shots[-1]["b"] - shots[-1]["a"] < 9:
+        elif shots and shots[-1]["file"].startswith("clip") and x["end"] - x["start"] < 3:
             shots[-1]["b"] = x["end"]
         elif spare and _get_photo(plan, p := spare[i % len(spare)], folder / f"img_{i}.jpg"):
             shots.append({"file": f"img_{i}.jpg", "photo": p, "a": x["start"], "b": x["end"]})
@@ -461,6 +462,21 @@ def build_film(plan: dict, settings: dict, progress=print, only: int = 0) -> tup
         for f in folder.glob(pat):
             f.unlink(missing_ok=True)
     return folder, words
+
+
+def _punctuate(line: str, ws: list) -> list:
+    """The voice service returns bare words; put the commas and full stops of the written line back on them."""
+    flat = lambda t: re.sub(r"\W+", "", t).lower()
+    tokens, k = line.split(), 0
+    for w in ws:
+        for j in range(k, min(k + 4, len(tokens))):
+            if flat(tokens[j]).endswith(flat(w["word"])) and flat(w["word"]):
+                w["word"], k = (tokens[j] if flat(tokens[j]) == flat(w["word"]) else w["word"] + tokens[j][-1:]
+                                if not tokens[j][-1:].isalnum() else w["word"]), j + 1
+                break
+    if ws and not ws[-1]["word"].endswith((".", "!", "?")):
+        ws[-1]["word"] += "."
+    return ws
 
 
 def _has_sound(f: Path) -> bool:

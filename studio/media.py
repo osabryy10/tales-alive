@@ -365,11 +365,16 @@ def caption_image(text: str, language: str, size: int = 92, color=(255, 255, 255
 
 
 def group_words(words: list, per: int = 3) -> list:
-    """[{word,start,end}] -> [{text,start,end}] chunks for punchy captions."""
-    out = []
-    for i in range(0, len(words), per):
-        g = words[i:i + per]
-        out.append({"text": " ".join(w["word"] for w in g), "start": g[0]["start"], "end": g[-1]["end"]})
-    for a, b in zip(out, out[1:]):  # no gaps between captions
-        a["end"] = b["start"]
+    """Caption groups of up to `per` words that never run over the end of a sentence."""
+    out, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= per or w["word"].endswith((".", "!", "?", "…", "؟")):
+            out.append({"text": " ".join(x["word"] for x in cur), "start": cur[0]["start"], "end": cur[-1]["end"]})
+            cur = []
+    if cur:
+        out.append({"text": " ".join(x["word"] for x in cur), "start": cur[0]["start"], "end": cur[-1]["end"]})
+    for a, b in zip(out, out[1:]):   # no flicker between captions, but a real pause stays empty
+        if b["start"] - a["end"] < 0.7:
+            a["end"] = b["start"]
     return out
