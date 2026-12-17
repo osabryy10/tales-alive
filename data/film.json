@@ -201,15 +201,19 @@
    "proof": "checked by hand against the Wikipedia article"
   },
   {
-   "kind": "clip",
+   "kind": "photo",
+   "photo": {
+    "file": "Mohamed Salah.JPG",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Mohamed_Salah.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "CC BY-SA 4.0",
+    "by": "Ultraslansi",
+    "about": "Mohamed Salah",
+    "n": 820
+   },
    "line": "Chelsea. It should be the moment that changes everything.",
-   "prompt": "Early morning in London, 2014, soft mist. A lean young man with short curly black hair, seen only from behind, in a smart dark coat stands on a bridge with a small suitcase beside him, looking at the huge grey city across the river. He breathes in, his breath turns to fog, he straightens his back, picks up the suitcase and walks toward the city.",
-   "photo": "",
-   "ready": "",
    "label": "London, 2014",
    "chapter": "",
    "feeling": "hope",
-   "n": 14,
    "proof": "checked by hand against the Wikipedia article"
   },
   {
@@ -261,15 +265,19 @@
    "proof": "checked by hand against the Wikipedia article"
   },
   {
-   "kind": "clip",
+   "kind": "photo",
+   "photo": {
+    "file": "Mohamed Salah with Chelsea - Jan 2015.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Mohamed_Salah_with_Chelsea_-_Jan_2015.jpg/1920px-Mohamed_Salah_with_Chelsea_-_Jan_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY-SA 2.0",
+    "by": "CFCUnofficial (Chelsea Debs)",
+    "about": "Spurs 5 Chelsea 3 Tottenham 5 Chelsea 3 at White Hart Lane",
+    "n": 821
+   },
    "line": "And he does not score. Not once.",
-   "prompt": "An empty training pitch in England in grey morning fog. A lean young man with short curly black hair, seen only from behind, in a plain dark training top kicks a football toward a goal with a white net; it hits the post with a hollow ring and rolls away into the fog. He stands still with his hands on his head, then lowers them and walks after the ball alone.",
-   "photo": "",
-   "ready": "",
    "label": "",
    "chapter": "",
    "feeling": "grief",
-   "n": 19,
    "proof": "checked by hand against the Wikipedia article"
   },
   {
@@ -345,15 +353,19 @@
    "proof": "checked by hand against the Wikipedia article"
   },
   {
-   "kind": "clip",
+   "kind": "photo",
+   "photo": {
+    "file": "Mo Salah 2018.jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Mo_Salah_2018.jpg/1920px-Mo_Salah_2018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "license": "CC BY 2.0",
+    "by": "Kevin Walsh from Preston Brook, England",
+    "about": "Mohamed Salah in Liverpool training",
+    "n": 822
+   },
    "line": "The player Chelsea let go scores, and scores, and scores, until a whole stadium is on its feet.",
-   "prompt": "The exterior of a roaring red stadium under dramatic twilight clouds. Crowds of supporters wearing red scarves cheer and wave their arms in wild celebration. Seen from behind, a forward raises both fists toward the stands as red flares fill the chilly evening air with smoke.",
-   "photo": "",
-   "ready": "",
    "label": "",
    "chapter": "",
    "feeling": "hope",
-   "n": 28,
    "proof": "checked by hand against the Wikipedia article"
   },
   {
@@ -431,12 +443,28 @@
   {
    "kind": "photo",
    "photo": {
-    "file": "Cameroun-égypte (1).jpg",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Cameroun-%C3%A9gypte_%281%29.jpg/1920px-Cameroun-%C3%A9gypte_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "Mohamed Salah with UEFA Super Cup.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Mohamed_Salah_with_UEFA_Super_Cup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+    "license": "CC BY 4.0",
+    "by": "Mehdi Bolourian",
+    "about": "Liverpool vs. Chelsea, 2019 UEFA Super Cup",
+    "n": 823
+   },
+   "line": "That summer, he lifts another one. And the team they beat? Chelsea.",
+   "label": "Istanbul, 2019",
+   "chapter": "",
+   "feeling": "hope",
+   "proof": "2019 UEFA Super Cup: Liverpool beat Chelsea on penalties"
+  },
+  {
+   "kind": "photo",
+   "photo": {
+    "file": "Cameroun-égypte (2).jpg",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Cameroun-%C3%A9gypte_%282%29.jpg/1920px-Cameroun-%C3%A9gypte_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
     "license": "CC BY-SA 4.0",
     "by": "Jeanpierrekepseu",
     "about": "Cette photo montre un duel entre Mohamed Salah et un joueur camerounais lors d'un match de la demi finale au stade de Olembé Yaoundé",
-    "n": 801
+    "n": 804
    },
    "line": "For Egypt, too, he kept coming back.",
    "label": "Cameroon, 2022",
@@ -515,12 +543,12 @@
   {
    "kind": "photo",
    "photo": {
-    "file": "Cameroun-égypte (2).jpg",
-    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Cameroun-%C3%A9gypte_%282%29.jpg/1920px-Cameroun-%C3%A9gypte_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "file": "Mohamed Salah 2021 CAN Final.jpg",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ea/Mohamed_Salah_2021_CAN_Final.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
     "license": "CC BY-SA 4.0",
-    "by": "Jeanpierrekepseu",
-    "about": "Cette photo montre un duel entre Mohamed Salah et un joueur camerounais lors d'un match de la demi finale au stade de Olembé Yaoundé",
-    "n": 804
+    "by": "crop: HazemGMoriginal: Franco237",
+    "about": "Mohamed Salah with the Egyptian national team at the 2021 Africa Cup of Nations final",
+    "n": 824
    },
    "line": "No road is too long, for someone who keeps getting up.",
    "label": "",
